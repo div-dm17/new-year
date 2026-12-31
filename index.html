@@ -169,6 +169,30 @@
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    /* Global Radar Landmark Silhouettes */
+    .radar-card { position: relative; overflow: hidden; }
+    .radar-landmark {
+      position: absolute;
+      right: 6px;
+      bottom: -6px;
+      width: 96px;
+      height: 96px;
+      pointer-events: none;
+      opacity: 0.14;
+      color: var(--text-secondary);
+      transition: opacity 0.35s ease, transform 0.35s ease, color 0.35s ease, filter 0.35s ease;
+      z-index: 0;
+    }
+    .radar-card.live .radar-landmark {
+      color: var(--emerald-live);
+      opacity: 0.26;
+      filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.35));
+    }
+    .radar-card:hover .radar-landmark {
+      opacity: 0.32;
+      transform: scale(1.05);
+    }
+
     .t-panel {
       background: var(--panel-bg);
       border: 1px solid var(--border-subtle);
@@ -986,11 +1010,18 @@
           </p>
         </div>
 
-        <div class="t-card rounded-2xl px-4 py-2.5 flex items-center gap-3 shrink-0 self-start md:self-auto">
-          <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--emerald-live);"></span>
-          <div class="text-left">
-            <div class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted);">Wave Status</div>
-            <div id="wave-summary-text" class="text-xs font-medium tabular-nums">Calculating...</div>
+        <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <div class="inline-flex items-center p-0.5 rounded-full t-card" role="group" aria-label="Radar time mode">
+            <button id="radar-live-btn" type="button" onclick="setRadarSim(false)" class="px-3 py-1.5 rounded-full text-[11px] font-medium transition cursor-pointer" style="background: var(--emerald-bg); color: var(--emerald-live);">Live Time</button>
+            <button id="radar-sim-btn" type="button" onclick="setRadarSim(true)" class="px-3 py-1.5 rounded-full text-[11px] font-medium transition cursor-pointer" style="color: var(--text-secondary);">Simulate Midnight</button>
+          </div>
+
+          <div class="t-card rounded-2xl px-4 py-2 flex items-center gap-3 shrink-0">
+            <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--emerald-live);"></span>
+            <div class="text-left">
+              <div class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted);">Wave Status</div>
+              <div id="wave-summary-text" class="text-xs font-medium tabular-nums">Calculating...</div>
+            </div>
           </div>
         </div>
       </div>
@@ -2106,9 +2137,54 @@
       return map;
     }
 
+    const LANDMARK_ICONS = {
+      calcutta: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M48 12h4v10l-2 4-2-4V12zm-8 18c0-6 20-6 20 0v6H40v-6zm-8 8h36v12H32V38zm-14 26h10V48h8v16h28V48h8v16h10v28H18V64zm-10 28h84v6H8v-6z"/></svg>`,
+      auckland: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M49 6h2v28h-2V6zm-6 28h14l-3 12H46l-3-12zm3 12h8l3 46H43l3-46zM38 92h24v6H38v-6z"/></svg>`,
+      sydney: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M12 76c4-22 18-38 30-42-4 14-4 28 0 42H12zm26 0c6-26 22-46 38-50-6 18-6 34-2 50H38zm30 0c4-14 12-26 22-30-2 10-2 20 0 30H68zM6 78h88v8H6v-8z"/></svg>`,
+      tokyo: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M49 6h2v16h-2V6zm-4 16h10l3 24H42l3-24zm-5 24h20l14 46H60l-6-22H46l-6 22H26l14-46zm-2 14h24v5H38v-5z"/></svg>`,
+      singapore: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M14 28c24-6 48-6 74 0v6H14v-6zm6 6h12v58H20V34zm24 0h12v58H44V34zm24 0h12v58H68V34zM10 92h80v6H10v-6z"/></svg>`,
+      mumbai: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M14 40h10v-8h8v8h36v-8h8v8h10v52H64V66c0-10-28-10-28 0v26H14V40zm28-8c0-6 16-6 16 0v8H42v-8zM8 92h84v6H8v-6z"/></svg>`,
+      dubai: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M49 4h2v14h-2V4zm-2 14h6l1 16h-8l1-16zm-4 16h14l2 18H41l2-18zm-4 18h22l2 20H37l2-20zm-6 20h34l3 20H30l3-20zM20 92h60v6H20v-6z"/></svg>`,
+      london: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M49 6h2v10h-2V6zm-6 10l7-6 7 6v14H43V16zm-3 14h20v20H40V30zm10 4a6 6 0 100 12 6 6 0 000-12zm-9 16h18v44H41V50zm-14 42h46v6H27v-6z"/></svg>`,
+      newyork: `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M48 6h4v16h-4V6zm-4 16h12l2 12H42l2-12zm-5 12h22l1 12H38l1-12zm-4 12h30v48H35V46zm-10 46h50v6H25v-6z"/></svg>`
+    };
+
+    const LANDMARK_NAMES = {
+      auckland: 'Sky Tower',
+      sydney: 'Opera House',
+      tokyo: 'Tokyo Tower',
+      singapore: 'Marina Bay Sands',
+      mumbai: 'Gateway of India',
+      dubai: 'Burj Khalifa',
+      london: 'Big Ben',
+      newyork: 'Empire State Bldg',
+      calcutta: 'Victoria Memorial'
+    };
+
+    let radarSimMode = false;
+    let radarSimStart = 0;
+
+    function setRadarSim(sim) {
+      radarSimMode = Boolean(sim);
+      if (radarSimMode) radarSimStart = Date.now();
+      const lBtn = document.getElementById('radar-live-btn');
+      const sBtn = document.getElementById('radar-sim-btn');
+      if (lBtn && sBtn) {
+        if (radarSimMode) {
+          sBtn.style.cssText = 'background: var(--emerald-bg); color: var(--emerald-live);';
+          lBtn.style.cssText = 'background: transparent; color: var(--text-secondary);';
+        } else {
+          lBtn.style.cssText = 'background: var(--emerald-bg); color: var(--emerald-live);';
+          sBtn.style.cssText = 'background: transparent; color: var(--text-secondary);';
+        }
+      }
+      renderRadarGrid();
+    }
+
     function renderRadarGrid() {
       const container = document.getElementById('radar-grid');
-      const now = new Date();
+      const simBaseUtc = Date.UTC(CONFIG.targetYear - 1, 11, 31, 18, 30, 2);
+      const now = radarSimMode ? new Date(simBaseUtc + (Date.now() - radarSimStart)) : new Date();
       const targetYear = CONFIG.targetYear;
       const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const cityList = [...CONFIG.cities];
@@ -2181,9 +2257,14 @@
           subInfo = `Until midnight`;
         }
 
+        const cityKey = city.name.toLowerCase().replace(/\s+/g, '');
+        const iconSvg = LANDMARK_ICONS[cityKey] || LANDMARK_ICONS.calcutta;
+        const landmarkTitle = LANDMARK_NAMES[cityKey] || 'Local Skyline';
+
         return `
-          <div class="t-card rounded-2xl p-4 sm:p-5" style="${isLive ? 'border-color: var(--emerald-live);' : ''}">
-            <div class="flex items-start justify-between gap-2">
+          <div class="t-card radar-card ${isLive ? 'live' : ''} rounded-2xl p-4 sm:p-5" style="${isLive ? 'border-color: var(--emerald-live);' : ''}">
+            <div class="radar-landmark">${iconSvg}</div>
+            <div class="relative z-10 flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-1.5">
                   <h3 class="text-sm sm:text-base font-semibold">${city.name}</h3>
@@ -2193,10 +2274,11 @@
               </div>
               ${statusHtml}
             </div>
-            <div class="mt-4 pt-3.5 border-t flex items-baseline justify-between" style="border-color: var(--border-subtle);">
+            <div class="relative z-10 mt-4 pt-3.5 border-t flex items-baseline justify-between" style="border-color: var(--border-subtle);">
               <span class="font-mono tabular-nums text-base sm:text-lg font-medium">${timeDisplay}</span>
               <span class="text-[11px]" style="color: var(--text-muted);">${subInfo}</span>
             </div>
+            <div class="relative z-10 mt-1.5 text-[9.5px] font-mono uppercase tracking-wider opacity-65" style="color: ${isLive ? 'var(--emerald-live)' : 'var(--text-muted)'};">${landmarkTitle}</div>
           </div>
         `;
       });
