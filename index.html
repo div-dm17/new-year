@@ -386,21 +386,34 @@
     <!-- ===================================================================== -->
     <!-- ACT I: HERO PERSONALIZED GREETING & COUNTDOWN                         -->
     <!-- ===================================================================== -->
-    <section id="hero-section" class="pt-4 sm:pt-8 pb-12 text-center">
-      <!-- Eyebrow Status Pill -->
-      <div id="greeting-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full t-card mb-5">
-        <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent-bright);"></span>
-        <span id="greeting-subtext" class="text-xs sm:text-sm font-medium" style="color: var(--text-secondary);">
-          New Year
-        </span>
+    <section id="hero-section" class="pt-6 sm:pt-10 pb-12 text-center">
+      <!-- Celebratory Crest & Pill -->
+      <div class="flex flex-col items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl t-card flex items-center justify-center shadow-lg" style="border-color: var(--border-strong); box-shadow: 0 0 30px -8px rgba(245,197,99,0.4);">
+          <svg class="w-5 h-5 animate-pulse" style="color: var(--accent);" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1l2.6 6.8L21.5 10l-6.9 2.2L12 19l-2.6-6.8L2.5 10l6.9-2.2L12 1z"/>
+          </svg>
+        </div>
+
+        <div id="greeting-pill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full t-card">
+          <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent-bright);"></span>
+          <span id="greeting-subtext" class="text-xs sm:text-sm font-medium tracking-wide" style="color: var(--text-secondary);">
+            New Year
+          </span>
+        </div>
       </div>
 
       <!-- Animated Fluid Headline -->
-      <h1 id="hero-headline" class="hero-title-anim font-serif font-semibold tracking-tight leading-[1.08] max-w-4xl mx-auto" style="font-size: clamp(2.15rem, 6vw, 4.5rem);">
+      <h1 id="hero-headline" class="hero-title-anim font-serif font-semibold tracking-tight leading-[1.08] max-w-4xl mx-auto" style="font-size: clamp(2.25rem, 6.2vw, 4.65rem);">
         Happy New Year <span id="hero-year">2027</span>
       </h1>
 
-      <p id="hero-from-line" class="hidden mt-3.5 text-sm sm:text-base max-w-xl mx-auto leading-relaxed px-2" style="color: var(--text-secondary);"></p>
+      <!-- Warm Editorial Greeting Toast -->
+      <div id="hero-greeting-box" class="mt-5 max-w-xl mx-auto px-4">
+        <p id="hero-from-line" class="font-serif italic text-base sm:text-lg leading-relaxed" style="color: var(--text-secondary);">
+          “May the year ahead bring bold beginnings, quiet peace, and moments worth keeping.”
+        </p>
+      </div>
 
       <!-- Responsive Countdown Monolith Panel (2x2 on phones, 4-col on sm+) -->
       <div class="mt-7 sm:mt-10 max-w-3xl mx-auto t-panel rounded-[26px] sm:rounded-[30px] p-4 sm:p-8 relative overflow-hidden">
@@ -466,6 +479,17 @@
         >
           <span>⏱</span>
           <span id="preview-midnight-label">Preview Midnight</span>
+        </button>
+
+        <button
+          id="music-hero-btn"
+          type="button"
+          onclick="toggleMusic()"
+          class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl t-card text-sm font-medium active:scale-[0.98] transition cursor-pointer"
+          style="color: var(--text-primary);"
+        >
+          <span id="music-hero-icon">🎵</span>
+          <span id="music-hero-label">Play New Year Music</span>
         </button>
       </div>
 
@@ -859,6 +883,8 @@
       previewMidnight: false,
       soundEnabled: true,
       welcomeSoundPlayed: false,
+      musicPlaying: false,
+      musicTimer: null,
       audioCtx: null,
       lastSec: null,
       wheelRotation: 0,
@@ -924,11 +950,11 @@
         headline.innerHTML = `Happy New Year <span id="hero-year">${year}</span>, ${escapeHtml(CONFIG.toName)}`;
       }
       if (CONFIG.customMsg) {
-        fromLine.textContent = CONFIG.customMsg;
-        fromLine.classList.remove('hidden');
+        fromLine.textContent = `“${CONFIG.customMsg}”`;
       } else if (CONFIG.fromName) {
-        fromLine.textContent = `Warmest wishes sent to you from ${CONFIG.fromName}.`;
-        fromLine.classList.remove('hidden');
+        fromLine.textContent = `“Warmest New Year wishes sent to you from ${CONFIG.fromName}.”`;
+      } else {
+        fromLine.textContent = `“May ${year} bring bold beginnings, quiet peace, and moments worth keeping.”`;
       }
       if (CONFIG.fromName) {
         subtext.textContent = `From ${CONFIG.fromName}`;
@@ -958,10 +984,85 @@
 
     function toggleSound() {
       STATE.soundEnabled = !STATE.soundEnabled;
-      if (STATE.soundEnabled) ensureAudioCtx();
+      if (STATE.soundEnabled) {
+        ensureAudioCtx();
+      } else {
+        stopNewYearMusic();
+      }
       document.getElementById('sound-icon-off').classList.toggle('hidden', STATE.soundEnabled);
       document.getElementById('sound-icon-on').classList.toggle('hidden', !STATE.soundEnabled);
       showToast(STATE.soundEnabled ? 'Celebration audio enabled' : 'Audio muted');
+    }
+
+    // Gentle Auld Lang Syne New Year melody (in C major)
+    const AULD_LANG_SYNE = [
+      [261.63, 0.55], [349.23, 0.85], [349.23, 0.3], [349.23, 0.55], [440.0, 0.55],
+      [392.0, 0.85], [349.23, 0.3], [392.0, 0.55], [440.0, 0.55],
+      [349.23, 0.55], [349.23, 0.3], [440.0, 0.55], [523.25, 0.55],
+      [587.33, 1.4],
+      [587.33, 0.55], [523.25, 0.85], [440.0, 0.3], [440.0, 0.55], [349.23, 0.55],
+      [392.0, 0.85], [349.23, 0.3], [392.0, 0.55], [440.0, 0.55],
+      [349.23, 0.85], [293.66, 0.3], [293.66, 0.55], [261.63, 0.55],
+      [349.23, 1.5],
+    ];
+
+    function scheduleMelodyPass() {
+      if (!STATE.musicPlaying || !STATE.soundEnabled || !STATE.audioCtx) return;
+      let offset = 0.08;
+      const baseTime = STATE.audioCtx.currentTime;
+
+      AULD_LANG_SYNE.forEach(([freq, dur]) => {
+        const start = baseTime + offset;
+        const osc = STATE.audioCtx.createOscillator();
+        const gain = STATE.audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(0.045, start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.95);
+        osc.connect(gain);
+        gain.connect(STATE.audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur);
+        offset += dur;
+      });
+
+      STATE.musicTimer = setTimeout(scheduleMelodyPass, offset * 1000 + 500);
+    }
+
+    function startNewYearMusic() {
+      if (STATE.musicPlaying) return;
+      ensureAudioCtx();
+      if (!STATE.audioCtx || STATE.audioCtx.state === 'suspended') return;
+      STATE.soundEnabled = true;
+      STATE.musicPlaying = true;
+      document.getElementById('sound-icon-off').classList.add('hidden');
+      document.getElementById('sound-icon-on').classList.remove('hidden');
+      document.getElementById('music-hero-icon').textContent = '⏸';
+      document.getElementById('music-hero-label').textContent = 'Pause Music';
+      scheduleMelodyPass();
+    }
+
+    function stopNewYearMusic() {
+      STATE.musicPlaying = false;
+      clearTimeout(STATE.musicTimer);
+      STATE.musicTimer = null;
+      const icon = document.getElementById('music-hero-icon');
+      const label = document.getElementById('music-hero-label');
+      if (icon) icon.textContent = '🎵';
+      if (label) label.textContent = 'Play New Year Music';
+    }
+
+    function toggleMusic() {
+      if (STATE.musicPlaying) {
+        stopNewYearMusic();
+        showToast('Music paused');
+      } else {
+        STATE.soundEnabled = true;
+        ensureAudioCtx();
+        startNewYearMusic();
+        showToast('Playing Auld Lang Syne');
+      }
     }
 
     function playTickSound() {
@@ -1002,9 +1103,11 @@
 
     function initWelcomeSound() {
       playWelcomeChime();
-      if (!STATE.welcomeSoundPlayed) {
+      startNewYearMusic();
+      if (!STATE.welcomeSoundPlayed || !STATE.musicPlaying) {
         const unlock = () => {
           playWelcomeChime();
+          startNewYearMusic();
         };
         document.addEventListener('pointerdown', unlock, { once: true });
         document.addEventListener('keydown', unlock, { once: true });
@@ -1968,6 +2071,7 @@
       loadCapsuleForYear(STATE.capsuleYear);
       drawWordWheel();
       initWelcomeSound();
+      launchFireworksShow(3);
       updateHeroCountdown();
       renderRadarGrid();
       setInterval(() => {
