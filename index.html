@@ -401,6 +401,88 @@
     }
     .greeting-book.open .book-led { animation: ledBlink 1.6s ease-in-out infinite; }
 
+    /* Lunar New Year Card Theme Overrides */
+    .book-lunar-only { display: none; }
+    .book-lunar .book-lunar-only { display: block; }
+    .book-lunar .book-classic-only { display: none; }
+    .book-lunar .book-front {
+      background: radial-gradient(circle at 50% 30%, #b91c1c 0%, #5b090e 85%);
+      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 10px rgba(91, 9, 14, 0.9), inset 0 0 0 11.5px rgba(247, 223, 138, 0.5);
+    }
+    .book-lunar .book-page {
+      background: radial-gradient(circle at 12% 12%, rgba(255, 255, 255, 0.65), transparent 60%), #fdf6e7;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 14px 0 24px -12px rgba(91, 9, 14, 0.16), inset 0 0 0 10px transparent, inset 0 0 0 11px rgba(212, 175, 55, 0.35);
+    }
+    .book-lunar .book-inside-left {
+      background: radial-gradient(circle at 50% 45%, #fffbf2 0%, #f5ead6 100%);
+      box-shadow: -10px 18px 40px rgba(0, 0, 0, 0.35), inset -16px 0 26px -14px rgba(91, 9, 14, 0.14), inset 0 0 0 10px transparent, inset 0 0 0 11px rgba(212, 175, 55, 0.35);
+    }
+    .book-lunar #bookMsgTo { color: #5b090e; }
+    .book-lunar #bookMsgFrom,
+    .book-lunar #crestYearEl { color: #8f1119; }
+
+    /* Hanging Red Silk Lantern on Lunar Right Page */
+    .mini-lantern {
+      position: absolute;
+      top: -6px;
+      right: 24px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      opacity: 0;
+      transition: opacity 0.6s ease 0.5s;
+    }
+    .book-lunar .mini-lantern { display: flex; }
+    .book-lunar .greeting-book.open .mini-lantern {
+      opacity: 1;
+      animation: swingLantern 3.2s ease-in-out infinite;
+    }
+    @keyframes swingLantern {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+    .lantern-string { width: 1.5px; height: 18px; background: #d4af37; }
+    .lantern-body {
+      width: 28px; height: 22px; border-radius: 12px;
+      background: radial-gradient(circle at 50% 45%, #ef4444 0%, #991b1b 85%);
+      border-top: 3px solid #d4af37; border-bottom: 3px solid #d4af37;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+    }
+    .lantern-tassel {
+      width: 3px; height: 14px;
+      background: linear-gradient(to bottom, #d4af37, #dc2626);
+      border-radius: 0 0 2px 2px;
+    }
+
+    /* Lunar Sky Lanterns & Plum Blossom Petals */
+    .book-sky-lantern {
+      position: absolute; bottom: -60px; width: 24px; height: 30px;
+      border-radius: 6px 6px 10px 10px;
+      background: radial-gradient(circle at 50% 65%, #ffe699 0%, #f59e0b 45%, #b91c1c 100%);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+      opacity: 0; animation: lunarFloatUp linear infinite;
+    }
+    @keyframes lunarFloatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.72; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-115vh) translateX(28px) scale(1.05); opacity: 0; }
+    }
+    .book-petal {
+      position: absolute; top: -20px; width: 10px; height: 10px;
+      background: radial-gradient(circle at 30% 30%, #ffd1dc 0%, #f48fb1 70%, #d81b60 100%);
+      border-radius: 80% 10% 80% 10%;
+      opacity: 0; animation: petalFall linear infinite;
+    }
+    @keyframes petalFall {
+      0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+      12% { opacity: 0.85; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(110vh) rotate(360deg) translateX(55px); opacity: 0; }
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 9999px; }
@@ -415,11 +497,23 @@
   <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
 
   <!-- 3D Folding 2-Page Musical Greeting Card Overlay (auto-shown for ?to= or ?from= links, or via Preview) -->
-  <div id="decree-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500" style="background: radial-gradient(circle at 50% 35%, rgba(28, 39, 66, 0.96) 0%, rgba(8, 12, 22, 0.98) 75%); backdrop-filter: blur(12px);">
-    <div class="book-stage">
+  <div id="decree-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500 overflow-hidden" style="background: radial-gradient(circle at 50% 35%, rgba(28, 39, 66, 0.96) 0%, rgba(8, 12, 22, 0.98) 75%); backdrop-filter: blur(12px);">
+    <div id="bookSkyLayer" class="hidden fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+    <div class="book-stage relative z-10">
+      <!-- Card Style Switcher -->
+      <div class="inline-flex items-center p-0.5 rounded-full bg-white/10 border border-[#d4af37]/35">
+        <button type="button" id="book-style-classic" onclick="setBookStyle('classic')" class="px-3.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer">Classic Gold</button>
+        <button type="button" id="book-style-lunar" onclick="setBookStyle('lunar')" class="px-3.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer">🏮 Lunar New Year</button>
+      </div>
+
       <div class="greeting-book" id="cardBook" role="button" tabindex="0" aria-label="Open New Year Greeting Card" onclick="toggleGreetingBook()">
         <!-- Inside Right Page -->
         <div class="book-page">
+          <div class="mini-lantern">
+            <div class="lantern-string"></div>
+            <div class="lantern-body"></div>
+            <div class="lantern-tassel"></div>
+          </div>
           <div>
             <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-[#6b6359] mb-2" id="bookRightYear">Wishing You · 2027</p>
             <h2 class="font-serif text-3xl font-bold text-[#152238] mb-3" id="bookMsgTo">Dear Friend,</h2>
@@ -437,7 +531,9 @@
         <!-- Flipping Cover Leaf (Front Cover + Inside Left Page with Fairy LEDs) -->
         <div class="cover-leaf">
           <div class="book-face book-front">
-            <span class="font-mono text-[10px] uppercase tracking-[0.24em] text-[#f6e3a1]/75 mb-3">Season's Greetings</span>
+            <div class="book-lunar-only text-4xl text-[#f7df8a] mb-1.5 leading-none" style="text-shadow: 0 2px 14px rgba(247,223,138,0.45);">福</div>
+            <span class="book-classic-only font-mono text-[10px] uppercase tracking-[0.24em] text-[#f6e3a1]/75 mb-3">Season's Greetings</span>
+            <span class="book-lunar-only font-mono text-[10px] uppercase tracking-[0.24em] text-[#f7df8a]/85 mb-3">Lunar New Year</span>
             <div class="font-serif text-6xl font-bold leading-none text-[#f6e3a1] mb-2 decree-year" style="text-shadow: 0 4px 18px rgba(212,175,55,0.35);">2027</div>
             <div class="font-serif italic text-2xl mb-7">Happy New Year</div>
             <div class="text-xs tracking-[0.1em] text-white px-5 py-2 rounded-full border border-[#d4af37]/50 mb-8" id="bookCoverTo">For You</div>
@@ -447,7 +543,8 @@
           <div class="book-face book-inside-left">
             <div class="led-ring" id="ledRing">
               <div>
-                <div class="font-serif text-5xl font-bold text-[#152238] leading-none decree-year">2027</div>
+                <div class="book-lunar-only text-xl text-[#d4af37] mb-1">新年快乐</div>
+                <div id="crestYearEl" class="font-serif text-5xl font-bold text-[#152238] leading-none decree-year">2027</div>
                 <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#6b6359] mt-1.5">Lights &amp; Chimes</div>
               </div>
             </div>
@@ -1118,6 +1215,14 @@
         </div>
 
         <div>
+          <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">3D Card Theme</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="share-card-classic" onclick="setShareCardStyle('classic')" class="py-2 rounded-xl text-xs font-semibold cursor-pointer transition">Classic Gold</button>
+            <button type="button" id="share-card-lunar" onclick="setShareCardStyle('lunar')" class="py-2 rounded-xl text-xs font-semibold cursor-pointer transition">🏮 Lunar New Year</button>
+          </div>
+        </div>
+
+        <div>
           <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">Shareable Link</label>
           <div class="flex items-center gap-2">
             <input id="generated-url" type="text" readonly class="w-full px-3 py-2.5 rounded-xl t-input font-mono text-[11px]" />
@@ -1211,6 +1316,7 @@
       toName: capitalizeName((urlParams.get('to') || '').trim().slice(0, 40)),
       fromName: capitalizeName((urlParams.get('from') || '').trim().slice(0, 40)),
       customMsg: (urlParams.get('msg') || '').trim().slice(0, 120),
+      cardStyle: urlParams.get('card') === 'lunar' ? 'lunar' : 'classic',
       words: ['Focus', 'Build', 'Consistency', 'Freedom', 'Courage', 'Clarity', 'Balance', 'Momentum', 'Wonder', 'Gratitude'],
       cities: [
         { name: 'Auckland', label: 'New Zealand', tz: 'Pacific/Auckland' },
@@ -1689,34 +1795,134 @@
 
     function initBookLeds() {
       const ledRing = document.getElementById('ledRing');
-      if (!ledRing || ledRing.dataset.ready) return;
-      ledRing.dataset.ready = '1';
-      const count = 16;
-      const radius = 88;
-      const colors = ['#ffe082', '#ffd54f', '#fff3cd', '#ffb74d'];
-      for (let i = 0; i < count; i++) {
-        const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
-        const led = document.createElement('span');
-        led.className = 'book-led';
-        led.style.left = `${95 + Math.cos(angle) * radius - 4}px`;
-        led.style.top = `${95 + Math.sin(angle) * radius - 4}px`;
-        led.style.background = colors[i % colors.length];
-        led.style.animationDelay = `${(i * 0.14).toFixed(2)}s`;
-        ledRing.appendChild(led);
+      if (!ledRing) return;
+      if (!ledRing.dataset.ready) {
+        ledRing.dataset.ready = '1';
+        const count = 16;
+        const radius = 88;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+          const led = document.createElement('span');
+          led.className = 'book-led';
+          led.style.left = `${95 + Math.cos(angle) * radius - 4}px`;
+          led.style.top = `${95 + Math.sin(angle) * radius - 4}px`;
+          led.style.animationDelay = `${(i * 0.14).toFixed(2)}s`;
+          ledRing.appendChild(led);
+        }
       }
+      const colors = CONFIG.cardStyle === 'lunar'
+        ? ['#ffd54f', '#ff5252', '#ffe082', '#ff8a80']
+        : ['#ffe082', '#ffd54f', '#fff3cd', '#ffb74d'];
+      ledRing.querySelectorAll('.book-led').forEach((led, idx) => {
+        led.style.background = colors[idx % colors.length];
+      });
+    }
+
+    function initLunarSkyLayer() {
+      const sky = document.getElementById('bookSkyLayer');
+      if (!sky || sky.dataset.ready) return;
+      sky.dataset.ready = '1';
+      for (let i = 0; i < 10; i++) {
+        const l = document.createElement('div');
+        l.className = 'book-sky-lantern';
+        l.style.left = `${Math.random() * 96}%`;
+        l.style.animationDuration = `${11 + Math.random() * 8}s`;
+        l.style.animationDelay = `${Math.random() * 6}s`;
+        sky.appendChild(l);
+      }
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'book-petal';
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.animationDuration = `${8 + Math.random() * 7}s`;
+        p.style.animationDelay = `${Math.random() * 7}s`;
+        sky.appendChild(p);
+      }
+    }
+
+    function setBookStyle(style) {
+      CONFIG.cardStyle = style === 'lunar' ? 'lunar' : 'classic';
+      const overlay = document.getElementById('decree-overlay');
+      const sky = document.getElementById('bookSkyLayer');
+      const cBtn = document.getElementById('book-style-classic');
+      const lBtn = document.getElementById('book-style-lunar');
+
+      if (CONFIG.cardStyle === 'lunar') {
+        initLunarSkyLayer();
+        overlay.classList.add('book-lunar');
+        overlay.style.background = 'radial-gradient(circle at 50% 30%, rgba(58, 11, 16, 0.96) 0%, rgba(28, 5, 8, 0.98) 75%)';
+        if (sky) sky.classList.remove('hidden');
+        if (lBtn) lBtn.style.cssText = 'background: #b91c1c; color: #f7df8a;';
+        if (cBtn) cBtn.style.cssText = 'background: transparent; color: rgba(246,227,161,0.75);';
+      } else {
+        overlay.classList.remove('book-lunar');
+        overlay.style.background = 'radial-gradient(circle at 50% 35%, rgba(28, 39, 66, 0.96) 0%, rgba(8, 12, 22, 0.98) 75%)';
+        if (sky) sky.classList.add('hidden');
+        if (cBtn) cBtn.style.cssText = 'background: #F5C563; color: #120D06;';
+        if (lBtn) lBtn.style.cssText = 'background: transparent; color: rgba(246,227,161,0.75);';
+      }
+      initBookLeds();
+      setShareCardStyle(CONFIG.cardStyle, false);
+    }
+
+    function setShareCardStyle(style, updateUrl = true) {
+      CONFIG.cardStyle = style === 'lunar' ? 'lunar' : 'classic';
+      const cBtn = document.getElementById('share-card-classic');
+      const lBtn = document.getElementById('share-card-lunar');
+      if (cBtn && lBtn) {
+        if (CONFIG.cardStyle === 'lunar') {
+          lBtn.style.cssText = 'background: rgba(185, 28, 28, 0.35); color: #FDE68A; border: 1px solid rgba(245, 197, 99, 0.5);';
+          cBtn.style.cssText = 'background: var(--card-bg); color: var(--text-secondary); border: 1px solid var(--border-subtle);';
+        } else {
+          cBtn.style.cssText = 'background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong);';
+          lBtn.style.cssText = 'background: var(--card-bg); color: var(--text-secondary); border: 1px solid var(--border-subtle);';
+        }
+      }
+      if (updateUrl) updateGeneratedUrl();
+    }
+
+    function playLunarChimes() {
+      if (!STATE.soundEnabled) return;
+      ensureAudioCtx();
+      if (!STATE.audioCtx || STATE.audioCtx.state === 'suspended') return;
+      const notes = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0, C6: 1046.5 };
+      const melody = [
+        ['C5', 0.35], ['E5', 0.35], ['G5', 0.55],
+        ['A5', 0.35], ['G5', 0.35], ['E5', 0.55],
+        ['D5', 0.35], ['E5', 0.35], ['G5', 0.35], ['A5', 0.35],
+        ['C6', 1.1],
+      ];
+      let t = 0.2;
+      melody.forEach(([note, dur]) => {
+        const start = STATE.audioCtx.currentTime + t;
+        const osc = STATE.audioCtx.createOscillator();
+        const gain = STATE.audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(notes[note], start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur + 0.4);
+        osc.connect(gain);
+        gain.connect(STATE.audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.45);
+        t += dur;
+      });
     }
 
     function showDecreeOverlay(force = false) {
       if (!force && !CONFIG.toName && !CONFIG.fromName) return;
-      initBookLeds();
+      setBookStyle(CONFIG.cardStyle);
 
       const overlay = document.getElementById('decree-overlay');
       const book = document.getElementById('cardBook');
       const toggleBtn = document.getElementById('toggleCardBtn');
       const to = CONFIG.toName || 'Friend';
       const from = CONFIG.fromName || 'New Year Studio';
-      const msg = CONFIG.customMsg ||
-        `May ${CONFIG.targetYear} bring calm mornings, bold wins, good health, and memories worth keeping. Here's to brighter days ahead.`;
+      const defaultMsg = CONFIG.cardStyle === 'lunar'
+        ? `Happy New Year! Wishing you prosperity, good health, and golden moments all year long.`
+        : `May ${CONFIG.targetYear} bring calm mornings, bold wins, good health, and memories worth keeping. Here's to brighter days ahead.`;
+      const msg = CONFIG.customMsg || defaultMsg;
 
       document.getElementById('bookCoverTo').textContent = `For ${to}`;
       document.getElementById('bookMsgTo').textContent = `Dear ${to},`;
@@ -1739,8 +1945,12 @@
       if (isOpen) {
         STATE.soundEnabled = true;
         ensureAudioCtx();
-        playWelcomeChime();
-        startNewYearMusic();
+        if (CONFIG.cardStyle === 'lunar') {
+          playLunarChimes();
+        } else {
+          playWelcomeChime();
+          startNewYearMusic();
+        }
         launchFireworksShow(5);
       } else {
         stopNewYearMusic();
@@ -1972,6 +2182,7 @@
       if (to) params.set('to', to);
       if (from) params.set('from', from);
       if (msg) params.set('msg', msg);
+      if (CONFIG.cardStyle === 'lunar') params.set('card', 'lunar');
       params.set('year', CONFIG.targetYear);
       document.getElementById('generated-url').value = `${base}?${params.toString()}`;
     }
