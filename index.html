@@ -175,6 +175,33 @@
       animation: shimmerSweep 6s linear infinite;
     }
 
+    @keyframes heroReveal {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); letter-spacing: 0.04em; }
+      100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: -0.02em; }
+    }
+    @keyframes heroGlowPulse {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(245, 197, 99, 0.22)); }
+      50% { filter: drop-shadow(0 0 28px rgba(245, 197, 99, 0.45)); }
+    }
+    .hero-title-anim {
+      background: linear-gradient(110deg, #F8FAFC 15%, #FDE68A 40%, #F5C563 55%, #F8FAFC 80%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation:
+        heroReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        shimmerSweep 5.5s linear infinite,
+        heroGlowPulse 4s ease-in-out infinite;
+    }
+    [data-theme="light"] .hero-title-anim {
+      background: linear-gradient(110deg, #1F1812 15%, #B45309 42%, #F59E0B 56%, #1F1812 82%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
     /* Warm Edison String Lights */
     @keyframes bulbGlowA {
       0%, 100% { opacity: 0.85; transform: scale(1); }
@@ -286,12 +313,12 @@
           class="inline-flex items-center justify-center min-w-[40px] h-10 px-2.5 rounded-xl text-xs font-medium t-card cursor-pointer"
           style="color: var(--text-secondary);"
         >
-          <svg id="sound-icon-off" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="sound-icon-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <line x1="23" y1="9" x2="17" y2="15"/>
             <line x1="17" y1="9" x2="23" y2="15"/>
           </svg>
-          <svg id="sound-icon-on" class="w-4 h-4 hidden" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="sound-icon-on" class="w-4 h-4" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
@@ -364,18 +391,16 @@
       <div id="greeting-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full t-card mb-5">
         <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent-bright);"></span>
         <span id="greeting-subtext" class="text-xs sm:text-sm font-medium" style="color: var(--text-secondary);">
-          Counting down to midnight
+          New Year
         </span>
       </div>
 
-      <!-- Fluid Headline -->
-      <h1 id="hero-headline" class="font-serif font-semibold tracking-tight leading-[1.08] max-w-4xl mx-auto" style="font-size: clamp(2.15rem, 6vw, 4.5rem);">
-        Happy New Year <span id="hero-year" class="shimmer-accent-text">2027</span>
+      <!-- Animated Fluid Headline -->
+      <h1 id="hero-headline" class="hero-title-anim font-serif font-semibold tracking-tight leading-[1.08] max-w-4xl mx-auto" style="font-size: clamp(2.15rem, 6vw, 4.5rem);">
+        Happy New Year <span id="hero-year">2027</span>
       </h1>
 
-      <p id="hero-from-line" class="mt-3.5 text-sm sm:text-base max-w-xl mx-auto leading-relaxed px-2" style="color: var(--text-secondary);">
-        Wishing you warmth, clarity, and a bright year ahead.
-      </p>
+      <p id="hero-from-line" class="hidden mt-3.5 text-sm sm:text-base max-w-xl mx-auto leading-relaxed px-2" style="color: var(--text-secondary);"></p>
 
       <!-- Responsive Countdown Monolith Panel (2x2 on phones, 4-col on sm+) -->
       <div class="mt-7 sm:mt-10 max-w-3xl mx-auto t-panel rounded-[26px] sm:rounded-[30px] p-4 sm:p-8 relative overflow-hidden">
@@ -775,7 +800,7 @@
         { name: 'London', label: 'United Kingdom', tz: 'Europe/London' },
         { name: 'New York', label: 'United States', tz: 'America/New_York' },
       ],
-      storageKey: 'new_year_studio_archive_v3',
+      storageKey: 'new_year_studio_archive_v4',
       themeKey: 'new_year_studio_site_theme_v2',
       cardThemes: {
         ivory: {
@@ -832,7 +857,8 @@
       cardTheme: 'obsidian',
       midnightCelebrated: false,
       previewMidnight: false,
-      soundEnabled: false,
+      soundEnabled: true,
+      welcomeSoundPlayed: false,
       audioCtx: null,
       lastSec: null,
       wheelRotation: 0,
@@ -866,6 +892,11 @@
 
     function toggleSiteTheme() {
       applySiteTheme(STATE.siteTheme === 'light' ? 'dark' : 'light');
+      if (STATE.siteTheme === 'dark' && STATE.cardTheme === 'ivory') {
+        setCardTheme('obsidian');
+      } else if (STATE.siteTheme === 'light' && STATE.cardTheme === 'obsidian') {
+        setCardTheme('ivory');
+      }
       drawWordWheel();
       showToast(STATE.siteTheme === 'light' ? 'Warm Bulb theme active' : 'Midnight theme active');
     }
@@ -890,15 +921,17 @@
       const subtext = document.getElementById('greeting-subtext');
 
       if (CONFIG.toName) {
-        headline.innerHTML = `Happy New Year <span class="shimmer-accent-text">${year}</span>, ${escapeHtml(CONFIG.toName)}`;
+        headline.innerHTML = `Happy New Year <span id="hero-year">${year}</span>, ${escapeHtml(CONFIG.toName)}`;
       }
       if (CONFIG.customMsg) {
         fromLine.textContent = CONFIG.customMsg;
+        fromLine.classList.remove('hidden');
       } else if (CONFIG.fromName) {
         fromLine.textContent = `Warmest wishes sent to you from ${CONFIG.fromName}.`;
+        fromLine.classList.remove('hidden');
       }
       if (CONFIG.fromName) {
-        subtext.textContent = `A personal wish from ${CONFIG.fromName}`;
+        subtext.textContent = `From ${CONFIG.fromName}`;
       }
 
       document.getElementById('share-to').value = CONFIG.toName;
@@ -944,6 +977,38 @@
       gain.connect(STATE.audioCtx.destination);
       osc.start(now);
       osc.stop(now + 0.09);
+    }
+
+    function playWelcomeChime() {
+      if (!STATE.soundEnabled || STATE.welcomeSoundPlayed) return;
+      ensureAudioCtx();
+      if (!STATE.audioCtx || STATE.audioCtx.state === 'suspended') return;
+      STATE.welcomeSoundPlayed = true;
+      // Warm celebratory New Year arpeggio
+      [392.0, 493.88, 587.33, 783.99, 987.77].forEach((freq, idx) => {
+        const start = STATE.audioCtx.currentTime + idx * 0.11;
+        const osc = STATE.audioCtx.createOscillator();
+        const gain = STATE.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.055, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.1);
+        osc.connect(gain);
+        gain.connect(STATE.audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 1.15);
+      });
+    }
+
+    function initWelcomeSound() {
+      playWelcomeChime();
+      if (!STATE.welcomeSoundPlayed) {
+        const unlock = () => {
+          playWelcomeChime();
+        };
+        document.addEventListener('pointerdown', unlock, { once: true });
+        document.addEventListener('keydown', unlock, { once: true });
+      }
     }
 
     function playMidnightChime() {
@@ -1902,6 +1967,7 @@
       initCapsuleYearSelector();
       loadCapsuleForYear(STATE.capsuleYear);
       drawWordWheel();
+      initWelcomeSound();
       updateHeroCountdown();
       renderRadarGrid();
       setInterval(() => {
