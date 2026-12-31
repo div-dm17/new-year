@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year Studio — Evergreen Midnight Countdown &amp; Time Capsule</title>
+  <meta name="description" content="An evergreen New Year countdown, global midnight wave tracker, and yearly time capsule built for GitHub Pages." />
+  <meta name="theme-color" content="#060913" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#060913',
+            midnight: '#0B1020',
+            gold: '#F5C563',
+            champagne: '#FDE68A',
+            emeraldLive: '#10B981',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #060913;
+      --bg-midnight: #0B1020;
+      --accent-gold: #F5C563;
+      --accent-champagne: #FDE68A;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+    }
+
+    html, body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Atmospheric multi-layered midnight sky */
+    .sky-backdrop {
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 197, 99, 0.14) 0%, rgba(245, 197, 99, 0) 65%),
+        radial-gradient(circle at 18% 35%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 82% 70%, rgba(245, 197, 99, 0.06) 0%, transparent 45%),
+        linear-gradient(180deg, #060913 0%, #0B1020 55%, #060913 100%);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Refined glass surface with subtle top highlight */
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Countdown digit monolith */
+    .digit-monolith {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .digit-monolith::after {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .digit-monolith-gold {
+      background: linear-gradient(180deg, rgba(245, 197, 99, 0.14) 0%, rgba(245, 197, 99, 0.04) 100%);
+      border: 1px solid rgba(245, 197, 99, 0.3);
+      box-shadow: 0 0 35px -10px rgba(245, 197, 99, 0.25), inset 0 1px 0 rgba(253, 230, 138, 0.25);
+    }
+
+    @keyframes tickPop {
+      0% { transform: translateY(-4px); opacity: 0.7; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .tick-pop {
+      animation: tickPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes shimmerSweep {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .gold-shimmer-text {
+      background: linear-gradient(110deg, #F5C563 20%, #FFF3C4 45%, #F5C563 70%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerSweep 6s linear infinite;
+    }
+
+    /* Ambient TV Mode */
+    body.tv-mode .tv-hide {
+      display: none !important;
+    }
+    body.tv-mode #hero-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+    body.tv-mode #tv-exit-btn {
+      display: inline-flex !important;
+    }
+
+    .modal-backdrop {
+      background: rgba(4, 7, 15, 0.8);
+      backdrop-filter: blur(8px);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #060913; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen relative sky-backdrop selection:bg-gold/25 selection:text-gold">
+
+  <!-- Background Starfield Canvas (subtle drifting stars) -->
+  <canvas id="starfield-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Interactive Fireworks Overlay Canvas -->
+  <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+  <!-- Floating Exit Button for Ambient TV Mode -->
+  <button
+    id="tv-exit-btn"
+    type="button"
+    onclick="toggleTVMode()"
+    class="hidden fixed top-5 right-5 z-50 items-center gap-2 px-4 py-2 rounded-full glass-card text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC] hover:border-gold/40 transition cursor-pointer"
+  >
+    <span>Exit TV Mode</span>
+    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10">ESC</span>
+  </button>
+
+  <!-- Sticky Minimal Top Navigation -->
+  <header class="tv-hide sticky top-0 z-30 border-b border-white/[0.07] bg-[#060913]/75 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="#hero-section" class="flex items-center gap-2.5 min-w-0 group">
+        <div class="w-8 h-8 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center shrink-0 group-hover:border-gold/60 transition">
+          <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <span class="font-serif text-base sm:text-lg font-semibold tracking-tight text-[#F8FAFC] truncate">
+          New Year Studio
+        </span>
+        <span id="nav-year-badge" class="hidden sm:inline-flex font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-gold/10 text-gold border border-gold/25">
+          2027
+        </span>
+      </a>
+
+      <!-- Center Section Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1 text-xs font-medium text-[#94A3B8]">
+        <a href="#hero-section" class="px-3 py-1.5 rounded-lg hover:text-[#F8FAFC] hover:bg-white/[0.05] transition">Countdown</a>
+        <a href="#radar-section" class="px-3 py-1.5 rounded-lg hover:text-[#F8FAFC] hover:bg-white/[0.05] transition">Midnight Wave</a>
+        <a href="#capsule-section" class="px-3 py-1.5 rounded-lg hover:text-[#F8FAFC] hover:bg-white/[0.05] transition">Time Capsule</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Sound Toggle -->
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          onclick="toggleSound()"
+          title="Toggle Subtle Celebration Audio"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium glass-card text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.08] transition cursor-pointer"
+        >
+          <svg id="sound-icon-off" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <svg id="sound-icon-on" class="w-4 h-4 text-gold hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span class="hidden lg:inline" id="sound-label">Sound Off</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleTVMode()"
+          title="Ambient TV / Fullscreen Mode"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium glass-card text-[#F8FAFC] hover:bg-white/[0.08] active:scale-[0.98] transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="15" rx="2" ry="2"/>
+            <polyline points="17 2 12 7 7 2"/>
+          </svg>
+          <span class="hidden sm:inline">TV Mode</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openShareModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gold text-[#060913] hover:brightness-110 active:scale-[0.98] transition cursor-pointer shadow-lg shadow-gold/15"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>Share</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+
+    <!-- ===================================================================== -->
+    <!-- ACT I: HERO PERSONALIZED GREETING & MIDNIGHT COUNTDOWN                -->
+    <!-- ===================================================================== -->
+    <section id="hero-section" class="pt-10 sm:pt-16 pb-12 text-center">
+      <!-- Eyebrow Status Pill -->
+      <div id="greeting-pill" class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-card mb-6">
+        <span id="greeting-dot" class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+        <span id="greeting-subtext" class="text-xs sm:text-sm font-medium text-[#CBD5E1]">
+          Counting down to midnight
+        </span>
+      </div>
+
+      <!-- Editorial Serif Headline -->
+      <h1 id="hero-headline" class="font-serif text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-[#F8FAFC] leading-[1.08] max-w-4xl mx-auto">
+        Happy New Year <span id="hero-year" class="gold-shimmer-text">2027</span>
+      </h1>
+
+      <p id="hero-from-line" class="mt-4 text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
+        Wishing you clarity, bold beginnings, and a year worth remembering.
+      </p>
+
+      <!-- Countdown Monolith Panel -->
+      <div class="mt-9 sm:mt-11 max-w-3xl mx-auto glass-panel rounded-[28px] p-5 sm:p-8 relative overflow-hidden">
+        <!-- Midnight Celebration Banner (hidden unless midnight reached or previewed) -->
+        <div id="midnight-banner" class="hidden mb-6 py-3 px-4 rounded-2xl bg-gold/15 border border-gold/35 text-gold text-xs sm:text-sm font-medium flex items-center justify-center gap-2">
+          <span>✦</span>
+          <span id="midnight-banner-text">It's Midnight! Welcome to the New Year.</span>
+          <span>✦</span>
+        </div>
+
+        <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
+          <div class="digit-monolith rounded-2xl py-4 sm:py-7 px-2">
+            <div id="cd-days" class="font-mono tabular-nums text-3xl sm:text-5xl lg:text-6xl font-semibold text-[#F8FAFC] tracking-tight">00</div>
+            <div class="mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[#94A3B8]">Days</div>
+          </div>
+          <div class="digit-monolith rounded-2xl py-4 sm:py-7 px-2">
+            <div id="cd-hours" class="font-mono tabular-nums text-3xl sm:text-5xl lg:text-6xl font-semibold text-[#F8FAFC] tracking-tight">00</div>
+            <div class="mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[#94A3B8]">Hours</div>
+          </div>
+          <div class="digit-monolith rounded-2xl py-4 sm:py-7 px-2">
+            <div id="cd-minutes" class="font-mono tabular-nums text-3xl sm:text-5xl lg:text-6xl font-semibold text-[#F8FAFC] tracking-tight">00</div>
+            <div class="mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[#94A3B8]">Min</div>
+          </div>
+          <div class="digit-monolith digit-monolith-gold rounded-2xl py-4 sm:py-7 px-2">
+            <div id="cd-seconds" class="font-mono tabular-nums text-3xl sm:text-5xl lg:text-6xl font-semibold text-gold tracking-tight">00</div>
+            <div class="mt-1.5 sm:mt-2 text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] text-gold/80">Sec</div>
+          </div>
+        </div>
+
+        <!-- Year Progress Bar + Meta -->
+        <div class="mt-7 pt-5 border-t border-white/[0.08]">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
+            <span id="progress-label" class="text-[#94A3B8] font-medium">2026 Year Progress</span>
+            <div class="flex items-center gap-3 font-mono tabular-nums">
+              <span id="progress-days-left" class="text-[#94A3B8] text-[11px]">0 days left</span>
+              <span id="progress-percent" class="text-gold font-semibold">0.000%</span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/[0.07] overflow-hidden relative">
+            <div id="progress-bar-fill" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-gold to-champagne transition-all duration-700 ease-out" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Celebration Controls -->
+      <div class="tv-hide mt-7 flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onclick="launchFireworksShow(6)"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold/15 border border-gold/35 text-sm font-medium text-gold hover:bg-gold/25 active:scale-[0.98] transition cursor-pointer"
+        >
+          <span>✦</span>
+          <span>Launch Fireworks</span>
+        </button>
+
+        <button
+          id="preview-midnight-btn"
+          type="button"
+          onclick="toggleMidnightPreview()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl glass-card text-sm font-medium text-[#CBD5E1] hover:text-[#F8FAFC] hover:border-white/25 active:scale-[0.98] transition cursor-pointer"
+        >
+          <span>⏱</span>
+          <span id="preview-midnight-label">Preview Midnight Moment</span>
+        </button>
+      </div>
+
+      <p class="tv-hide mt-3 text-[11px] text-[#64748B]">
+        Tip: Click anywhere on the night sky to launch a firework.
+      </p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ACT II: GLOBAL MIDNIGHT WAVE                                          -->
+    <!-- ===================================================================== -->
+    <section id="radar-section" class="tv-hide pt-10 sm:pt-14 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1.5">Global Midnight Wave</div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-[#F8FAFC]">Midnight Around the World</h2>
+          <p class="text-sm text-[#94A3B8] mt-1">
+            Watch the New Year sweep across timezones from East to West. Zero external APIs.
+          </p>
+        </div>
+
+        <!-- Next City Spotlight Pill -->
+        <div id="next-city-pill" class="glass-card rounded-2xl px-4 py-2.5 flex items-center gap-3 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emeraldLive animate-pulse"></span>
+          <div class="text-left">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">Wave Status</div>
+            <div id="wave-summary-text" class="text-xs font-medium text-[#F8FAFC] tabular-nums">Calculating wave...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Wave Progress Track -->
+      <div class="glass-card rounded-2xl p-4 mb-5">
+        <div class="flex items-center justify-between text-[11px] font-mono text-[#94A3B8] mb-2">
+          <span>FIRST MIDNIGHT (PACIFIC)</span>
+          <span id="wave-pct-label" class="text-gold">0 / 8 CITIES IN 2027</span>
+          <span>LAST MIDNIGHT (AMERICAS)</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+          <div id="wave-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emeraldLive via-gold to-amber-300 transition-all duration-700" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 8-City Responsive Grid -->
+      <div id="radar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ACT III: EVERGREEN TIME CAPSULE & STORY CARD STUDIO                   -->
+    <!-- ===================================================================== -->
+    <section id="capsule-section" class="tv-hide pt-16 sm:pt-20 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1.5">Evergreen Archive</div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-[#F8FAFC]">Time Capsule &amp; Story Card</h2>
+          <p class="text-sm text-[#94A3B8] mt-1">
+            Set your guiding word and intentions for <span class="capsule-target-year text-gold font-medium">2027</span>. Saved per year in your browser so you can revisit past years.
+          </p>
+        </div>
+
+        <!-- Year Archive Switcher -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-[#94A3B8]">Capsule Year:</span>
+          <select
+            id="capsule-year-select"
+            onchange="switchCapsuleYear(this.value)"
+            class="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/[0.12] text-xs font-mono text-gold focus:outline-none focus:border-gold/60 cursor-pointer"
+          ></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Editor (7 cols) -->
+        <div class="lg:col-span-7 glass-panel rounded-[28px] p-6 sm:p-8 space-y-6">
+          <!-- Name + Custom Word Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="capsule-name" class="block text-xs font-medium uppercase tracking-wider text-[#94A3B8] mb-2">
+                Your Name
+              </label>
+              <input
+                id="capsule-name"
+                type="text"
+                maxlength="32"
+                placeholder="e.g., Alex"
+                class="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+              />
+            </div>
+
+            <div>
+              <label for="custom-word-input" class="block text-xs font-medium uppercase tracking-wider text-[#94A3B8] mb-2">
+                Custom Word (Optional)
+              </label>
+              <input
+                id="custom-word-input"
+                type="text"
+                maxlength="18"
+                placeholder="Or pick below..."
+                class="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Guiding Word Picker -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="block text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
+                Guiding Word of the Year
+              </label>
+              <button
+                type="button"
+                onclick="spinGuidingWord()"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-gold hover:underline cursor-pointer"
+              >
+                <span>↻ Spin Random Word</span>
+              </button>
+            </div>
+            <div id="word-pills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Top 3 Intentions -->
+          <div class="space-y-3">
+            <label class="block text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
+              Top 3 Intentions
+            </label>
+            <input
+              id="goal-1"
+              type="text"
+              maxlength="70"
+              placeholder="1. Build something meaningful and ship it"
+              class="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+            />
+            <input
+              id="goal-2"
+              type="text"
+              maxlength="70"
+              placeholder="2. Protect deep focus &amp; daily health"
+              class="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+            />
+            <input
+              id="goal-3"
+              type="text"
+              maxlength="70"
+              placeholder="3. Travel somewhere unforgettable"
+              class="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+            />
+          </div>
+
+          <!-- Card Theme Selector -->
+          <div>
+            <label class="block text-xs font-medium uppercase tracking-wider text-[#94A3B8] mb-2.5">
+              Story Card Theme
+            </label>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="setCardTheme('obsidian')" id="theme-btn-obsidian" class="px-3.5 py-2 rounded-xl text-xs font-medium border border-gold bg-gold/15 text-gold cursor-pointer transition">
+                Obsidian Gold
+              </button>
+              <button type="button" onclick="setCardTheme('starlight')" id="theme-btn-starlight" class="px-3.5 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/[0.04] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer transition">
+                Starlight Indigo
+              </button>
+              <button type="button" onclick="setCardTheme('emerald')" id="theme-btn-emerald" class="px-3.5 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/[0.04] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer transition">
+                Midnight Emerald
+              </button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onclick="downloadStoryCard()"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gold text-[#060913] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition cursor-pointer shadow-lg shadow-gold/15"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download 9:16 Story PNG</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="clearCapsule()"
+              class="px-4 py-3 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC] glass-card cursor-pointer transition"
+            >
+              Reset Year
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Live 9:16 Preview (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#94A3B8] mb-3">
+            Live 9:16 Story Preview
+          </div>
+
+          <div
+            id="story-preview"
+            class="w-full max-w-[310px] aspect-[9/16] rounded-[30px] border border-gold/30 p-6 flex flex-col justify-between relative overflow-hidden shadow-2xl shadow-black/70 transition-all duration-300"
+            style="background: radial-gradient(circle at 50% 22%, rgba(245,197,99,0.18) 0%, #0B1020 55%, #060913 100%);"
+          >
+            <!-- Decorative corner stars -->
+            <div class="flex items-center justify-between relative z-10">
+              <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-[#94A3B8]">Time Capsule</span>
+              <span id="preview-year" class="font-mono text-[11px] font-semibold text-gold px-2.5 py-0.5 rounded-full border border-gold/30 bg-gold/10">2027</span>
+            </div>
+
+            <div class="text-center my-auto py-4 relative z-10">
+              <div class="text-[10px] font-mono uppercase tracking-[0.24em] text-[#94A3B8] mb-2">Word of the Year</div>
+              <div id="preview-word" class="font-serif text-4xl font-semibold text-gold tracking-tight leading-tight break-words">
+                Focus
+              </div>
+              <div class="w-12 h-px bg-gold/45 mx-auto my-5"></div>
+              <ul id="preview-goals" class="space-y-3 text-left text-xs text-[#F8FAFC]/90 leading-relaxed px-1">
+                <li class="flex gap-2"><span class="text-gold font-mono">01</span><span>Add your intentions on the left</span></li>
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-white/[0.1] flex items-center justify-between relative z-10">
+              <span id="preview-name" class="text-xs font-medium text-[#F8FAFC]">Your Name</span>
+              <span class="text-[10px] font-mono text-[#94A3B8]">New Year Studio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="tv-hide mt-20 pt-6 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
+      <span>New Year Studio · Evergreen zero-backend celebration</span>
+      <span>Auto-updates every year · Hosted on GitHub Pages</span>
+    </footer>
+  </main>
+
+  <!-- Shareable Link Modal -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-panel bg-[#0B1020] rounded-3xl p-6 sm:p-7 border border-white/[0.12]">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-[#F8FAFC]">Create Personalized Link</h3>
+          <p class="text-xs text-[#94A3B8] mt-1">Send a custom New Year greeting card via URL.</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeShareModal()"
+          class="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.08] transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="share-to" class="block text-xs font-medium text-[#94A3B8] mb-1.5">To</label>
+            <input
+              id="share-to"
+              type="text"
+              placeholder="e.g., Rahul"
+              oninput="updateGeneratedUrl()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+            />
+          </div>
+          <div>
+            <label for="share-from" class="block text-xs font-medium text-[#94A3B8] mb-1.5">From</label>
+            <input
+              id="share-from"
+              type="text"
+              placeholder="e.g., Alex"
+              oninput="updateGeneratedUrl()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="share-msg" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Custom Note (Optional)</label>
+          <input
+            id="share-msg"
+            type="text"
+            maxlength="110"
+            placeholder="e.g., Here's to another great year together!"
+            oninput="updateGeneratedUrl()"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.1] text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-gold/60 transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#94A3B8] mb-1.5">Shareable URL</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="generated-url"
+              type="text"
+              readonly
+              class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/[0.08] font-mono text-[11px] text-gold/90 focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="copyShareUrl()"
+              class="shrink-0 px-4 py-2.5 rounded-xl bg-gold text-[#060913] text-xs font-semibold hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#0F172A] border border-gold/40 text-xs font-medium text-[#F8FAFC] shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2"
+  >
+    Copied!
+  </div>
+
+  <script>
+    /* -------------------------------------------------------------------------- */
+    /*  1. EVERGREEN CONFIG & URL PERSONALIZATION                                 */
+    /* -------------------------------------------------------------------------- */
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramYear = parseInt(urlParams.get('year'), 10);
+    const nowInit = new Date();
+
+    const CONFIG = {
+      targetYear: Number.isFinite(paramYear) && paramYear >= 2020 && paramYear <= 2100
+        ? paramYear
+        : nowInit.getFullYear() + 1,
+      toName: (urlParams.get('to') || '').trim().slice(0, 40),
+      fromName: (urlParams.get('from') || '').trim().slice(0, 40),
+      customMsg: (urlParams.get('msg') || '').trim().slice(0, 120),
+      words: ['Focus', 'Build', 'Consistency', 'Freedom', 'Courage', 'Clarity', 'Balance', 'Momentum', 'Wonder', 'Gratitude'],
+      cities: [
+        { name: 'Auckland', label: 'New Zealand', tz: 'Pacific/Auckland' },
+        { name: 'Sydney', label: 'Australia', tz: 'Australia/Sydney' },
+        { name: 'Tokyo', label: 'Japan', tz: 'Asia/Tokyo' },
+        { name: 'Singapore', label: 'Singapore', tz: 'Asia/Singapore' },
+        { name: 'Mumbai', label: 'India (IST)', tz: 'Asia/Kolkata' },
+        { name: 'Dubai', label: 'UAE', tz: 'Asia/Dubai' },
+        { name: 'London', label: 'United Kingdom', tz: 'Europe/London' },
+        { name: 'New York', label: 'United States', tz: 'America/New_York' },
+      ],
+      storageKey: 'new_year_studio_archive_v2',
+      themes: {
+        obsidian: {
+          css: 'radial-gradient(circle at 50% 22%, rgba(245,197,99,0.18) 0%, #0B1020 55%, #060913 100%)',
+          glow: 'rgba(245, 197, 99, 0.24)',
+          bg1: '#0B1020',
+          bg2: '#060913',
+          accent: '#F5C563',
+        },
+        starlight: {
+          css: 'radial-gradient(circle at 50% 22%, rgba(99,102,241,0.22) 0%, #0F172A 55%, #060913 100%)',
+          glow: 'rgba(129, 140, 248, 0.26)',
+          bg1: '#0F172A',
+          bg2: '#060913',
+          accent: '#A5B4FC',
+        },
+        emerald: {
+          css: 'radial-gradient(circle at 50% 22%, rgba(16,185,129,0.18) 0%, #061A17 55%, #040B0A 100%)',
+          glow: 'rgba(16, 185, 129, 0.22)',
+          bg1: '#061A17',
+          bg2: '#040B0A',
+          accent: '#6EE7B7',
+        },
+      },
+    };
+
+    const STATE = {
+      selectedWord: CONFIG.words[0],
+      capsuleYear: CONFIG.targetYear,
+      cardTheme: 'obsidian',
+      midnightCelebrated: false,
+      previewMidnight: false,
+      soundEnabled: false,
+      audioCtx: null,
+      lastSec: null,
+      rockets: [],
+      particles: [],
+      animatingFireworks: false,
+    };
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function initPersonalization() {
+      const year = CONFIG.targetYear;
+      document.title = `Happy New Year ${year} — New Year Studio`;
+      document.getElementById('nav-year-badge').textContent = year;
+      document.getElementById('hero-year').textContent = year;
+      document.querySelectorAll('.capsule-target-year').forEach((el) => (el.textContent = year));
+
+      const headline = document.getElementById('hero-headline');
+      const fromLine = document.getElementById('hero-from-line');
+      const subtext = document.getElementById('greeting-subtext');
+
+      if (CONFIG.toName) {
+        headline.innerHTML = `Happy New Year <span class="gold-shimmer-text">${year}</span>, ${escapeHtml(CONFIG.toName)}`;
+      }
+      if (CONFIG.customMsg) {
+        fromLine.textContent = CONFIG.customMsg;
+      } else if (CONFIG.fromName) {
+        fromLine.textContent = `Warmest wishes sent to you from ${CONFIG.fromName}.`;
+      }
+      if (CONFIG.fromName) {
+        subtext.textContent = `A personal New Year wish from ${CONFIG.fromName}`;
+      }
+
+      document.getElementById('share-to').value = CONFIG.toName;
+      document.getElementById('share-from').value = CONFIG.fromName;
+      document.getElementById('share-msg').value = CONFIG.customMsg;
+      updateGeneratedUrl();
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  2. WEB AUDIO SYNTHESIS (OPTIONAL, ZERO EXTERNAL FILES)                    */
+    /* -------------------------------------------------------------------------- */
+    function ensureAudioCtx() {
+      if (!STATE.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) STATE.audioCtx = new AudioCtx();
+      }
+      if (STATE.audioCtx && STATE.audioCtx.state === 'suspended') {
+        STATE.audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function toggleSound() {
+      STATE.soundEnabled = !STATE.soundEnabled;
+      if (STATE.soundEnabled) ensureAudioCtx();
+      document.getElementById('sound-icon-off').classList.toggle('hidden', STATE.soundEnabled);
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !STATE.soundEnabled);
+      document.getElementById('sound-label').textContent = STATE.soundEnabled ? 'Sound On' : 'Sound Off';
+      showToast(STATE.soundEnabled ? 'Celebration audio enabled' : 'Audio muted');
+    }
+
+    function playTickSound(isFinalTen) {
+      if (!STATE.soundEnabled || !STATE.audioCtx) return;
+      const now = STATE.audioCtx.currentTime;
+      const osc = STATE.audioCtx.createOscillator();
+      const gain = STATE.audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isFinalTen ? 880 : 520, now);
+      gain.gain.setValueAtTime(isFinalTen ? 0.05 : 0.015, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(STATE.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    function playMidnightChime() {
+      if (!STATE.soundEnabled || !STATE.audioCtx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const start = STATE.audioCtx.currentTime + idx * 0.14;
+        const osc = STATE.audioCtx.createOscillator();
+        const gain = STATE.audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.08, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.4);
+        osc.connect(gain);
+        gain.connect(STATE.audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 1.45);
+      });
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  3. COUNTDOWN, PROGRESS & MIDNIGHT PREVIEW                                 */
+    /* -------------------------------------------------------------------------- */
+    function toggleMidnightPreview() {
+      STATE.previewMidnight = !STATE.previewMidnight;
+      const btnLabel = document.getElementById('preview-midnight-label');
+      const banner = document.getElementById('midnight-banner');
+      if (STATE.previewMidnight) {
+        btnLabel.textContent = 'Return to Live Countdown';
+        banner.classList.remove('hidden');
+        document.getElementById('midnight-banner-text').textContent = `Previewing Midnight — Happy New Year ${CONFIG.targetYear}!`;
+        launchFireworksShow(8);
+        playMidnightChime();
+      } else {
+        btnLabel.textContent = 'Preview Midnight Moment';
+        banner.classList.add('hidden');
+      }
+      updateHeroCountdown();
+    }
+
+    function setDigit(id, val) {
+      const el = document.getElementById(id);
+      if (el.textContent !== val) {
+        el.textContent = val;
+        el.classList.remove('tick-pop');
+        void el.offsetWidth;
+        el.classList.add('tick-pop');
+      }
+    }
+
+    function updateHeroCountdown() {
+      const now = new Date();
+      const target = new Date(CONFIG.targetYear, 0, 1, 0, 0, 0, 0);
+      const diffMs = STATE.previewMidnight ? 0 : target.getTime() - now.getTime();
+      const banner = document.getElementById('midnight-banner');
+
+      if (diffMs <= 0) {
+        setDigit('cd-days', '00');
+        setDigit('cd-hours', '00');
+        setDigit('cd-minutes', '00');
+        setDigit('cd-seconds', '00');
+        banner.classList.remove('hidden');
+        if (!STATE.previewMidnight) {
+          document.getElementById('midnight-banner-text').textContent = `Welcome to ${CONFIG.targetYear} — Happy New Year!`;
+        }
+        if (!STATE.midnightCelebrated && !STATE.previewMidnight) {
+          STATE.midnightCelebrated = true;
+          launchFireworksShow(10);
+          playMidnightChime();
+        }
+      } else {
+        if (!STATE.previewMidnight) banner.classList.add('hidden');
+        const totalSec = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+
+        setDigit('cd-days', String(days).padStart(2, '0'));
+        setDigit('cd-hours', String(hours).padStart(2, '0'));
+        setDigit('cd-minutes', String(minutes).padStart(2, '0'));
+        setDigit('cd-seconds', String(seconds).padStart(2, '0'));
+
+        if (STATE.lastSec !== seconds) {
+          STATE.lastSec = seconds;
+          if (totalSec <= 10) playTickSound(true);
+        }
+      }
+
+      // Current calendar year progress
+      const currentYear = now.getFullYear();
+      const startOfYear = new Date(currentYear, 0, 1, 0, 0, 0).getTime();
+      const startOfNextYear = new Date(currentYear + 1, 0, 1, 0, 0, 0).getTime();
+      const pct = Math.min(100, Math.max(0, ((now.getTime() - startOfYear) / (startOfNextYear - startOfYear)) * 100));
+      const daysLeft = Math.max(0, Math.ceil((startOfNextYear - now.getTime()) / 86400000));
+
+      document.getElementById('progress-label').textContent = `${currentYear} Year Progress`;
+      document.getElementById('progress-days-left').textContent = `${daysLeft}d remaining`;
+      document.getElementById('progress-percent').textContent = `${pct.toFixed(3)}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct.toFixed(3)}%`;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  4. GLOBAL MIDNIGHT WAVE (8 CITIES + WAVE PROGRESS)                        */
+    /* -------------------------------------------------------------------------- */
+    function getZonedParts(date, timeZone) {
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+      const map = {};
+      for (const p of formatter.formatToParts(date)) {
+        if (p.type !== 'literal') map[p.type] = parseInt(p.value, 10);
+      }
+      if (map.hour === 24) map.hour = 0;
+      return map;
+    }
+
+    function renderRadarGrid() {
+      const container = document.getElementById('radar-grid');
+      const now = new Date();
+      const targetYear = CONFIG.targetYear;
+      const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+      let liveCount = 0;
+      let nextCity = null;
+      let minRemSec = Infinity;
+
+      const cards = CONFIG.cities.map((city) => {
+        const parts = getZonedParts(now, city.tz);
+        const isLive = parts.year >= targetYear;
+        const isUserTz = city.tz === localTz;
+
+        if (isLive) liveCount++;
+
+        const timeDisplay = new Intl.DateTimeFormat('en-US', {
+          timeZone: city.tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        }).format(now);
+
+        let statusHtml = '';
+        let subInfo = '';
+
+        if (isLive) {
+          statusHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emeraldLive/15 text-emeraldLive border border-emeraldLive/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emeraldLive animate-pulse"></span>
+              IN ${targetYear}
+            </span>
+          `;
+          subInfo = `Celebrating ${targetYear}`;
+        } else {
+          const cityNowAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+          const cityTargetAsUtc = Date.UTC(targetYear, 0, 1, 0, 0, 0);
+          const remSec = Math.max(0, Math.floor((cityTargetAsUtc - cityNowAsUtc) / 1000));
+
+          if (remSec < minRemSec) {
+            minRemSec = remSec;
+            nextCity = { name: city.name, remSec };
+          }
+
+          const d = Math.floor(remSec / 86400);
+          const h = Math.floor((remSec % 86400) / 3600);
+          const m = Math.floor((remSec % 3600) / 60);
+          const s = remSec % 60;
+
+          const cdString = d > 0
+            ? `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`
+            : `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+          statusHtml = `
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono text-[#94A3B8] bg-white/[0.05] border border-white/[0.08] tabular-nums">
+              -${cdString}
+            </span>
+          `;
+          subInfo = `Until midnight`;
+        }
+
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 transition ${isLive ? 'border-emeraldLive/30 bg-emeraldLive/[0.04]' : 'hover:border-white/[0.18]'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-sm sm:text-base font-semibold text-[#F8FAFC]">${city.name}</h3>
+                  ${isUserTz ? '<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-gold/15 text-gold border border-gold/30">You</span>' : ''}
+                </div>
+                <p class="text-xs text-[#94A3B8]">${city.label}</p>
+              </div>
+              ${statusHtml}
+            </div>
+            <div class="mt-4 pt-3.5 border-t border-white/[0.07] flex items-baseline justify-between">
+              <span class="font-mono tabular-nums text-base sm:text-lg font-medium text-[#F8FAFC]">${timeDisplay}</span>
+              <span class="text-[11px] text-[#94A3B8]">${subInfo}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = cards.join('');
+
+      // Update wave progress
+      const wavePct = (liveCount / CONFIG.cities.length) * 100;
+      document.getElementById('wave-progress-bar').style.width = `${wavePct}%`;
+      document.getElementById('wave-pct-label').textContent = `${liveCount} / ${CONFIG.cities.length} CITIES IN ${targetYear}`;
+
+      const summaryEl = document.getElementById('wave-summary-text');
+      if (liveCount === CONFIG.cities.length) {
+        summaryEl.textContent = `All tracked cities are in ${targetYear}!`;
+      } else if (nextCity) {
+        const h = Math.floor(nextCity.remSec / 3600);
+        const m = Math.floor((nextCity.remSec % 3600) / 60);
+        const s = nextCity.remSec % 60;
+        const fmt = h > 24
+          ? `${Math.floor(h / 24)}d ${h % 24}h`
+          : `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        summaryEl.textContent = `Next: ${nextCity.name} in ${fmt}`;
+      }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  5. TV MODE & SHARE MODAL                                                  */
+    /* -------------------------------------------------------------------------- */
+    function toggleTVMode() {
+      const isTV = document.body.classList.toggle('tv-mode');
+      if (isTV && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!isTV && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.body.classList.contains('tv-mode')) {
+          document.body.classList.remove('tv-mode');
+        }
+        closeShareModal();
+      }
+    });
+
+    function openShareModal() {
+      updateGeneratedUrl();
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+    }
+
+    function updateGeneratedUrl() {
+      const to = document.getElementById('share-to').value.trim();
+      const from = document.getElementById('share-from').value.trim();
+      const msg = document.getElementById('share-msg').value.trim();
+      const base = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      if (to) params.set('to', to);
+      if (from) params.set('from', from);
+      if (msg) params.set('msg', msg);
+      params.set('year', CONFIG.targetYear);
+      document.getElementById('generated-url').value = `${base}?${params.toString()}`;
+    }
+
+    async function copyShareUrl() {
+      const input = document.getElementById('generated-url');
+      try {
+        await navigator.clipboard.writeText(input.value);
+        showToast('Personalized link copied!');
+      } catch (err) {
+        input.select();
+        document.execCommand('copy');
+        showToast('Personalized link copied!');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2400);
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  6. MULTI-YEAR TIME CAPSULE & STORY CARD PNG EXPORT                        */
+    /* -------------------------------------------------------------------------- */
+    function initCapsuleYearSelector() {
+      const select = document.getElementById('capsule-year-select');
+      const base = CONFIG.targetYear;
+      const years = [base - 1, base, base + 1];
+      select.innerHTML = years.map((y) => `<option value="${y}" class="bg-[#0B1020] text-[#F8FAFC]">${y}</option>`).join('');
+      select.value = String(STATE.capsuleYear);
+    }
+
+    function switchCapsuleYear(yearStr) {
+      STATE.capsuleYear = parseInt(yearStr, 10) || CONFIG.targetYear;
+      document.getElementById('preview-year').textContent = STATE.capsuleYear;
+      loadCapsuleForYear(STATE.capsuleYear);
+    }
+
+    function getArchive() {
+      try {
+        return JSON.parse(localStorage.getItem(CONFIG.storageKey) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function loadCapsuleForYear(year) {
+      const archive = getArchive();
+      const data = archive[String(year)] || {};
+      document.getElementById('capsule-name').value = data.name || CONFIG.toName || '';
+      document.getElementById('goal-1').value = (data.goals && data.goals[0]) || '';
+      document.getElementById('goal-2').value = (data.goals && data.goals[1]) || '';
+      document.getElementById('goal-3').value = (data.goals && data.goals[2]) || '';
+
+      const word = data.word || CONFIG.words[0];
+      STATE.selectedWord = word;
+      document.getElementById('custom-word-input').value = CONFIG.words.includes(word) ? '' : word;
+      STATE.cardTheme = data.theme && CONFIG.themes[data.theme] ? data.theme : 'obsidian';
+
+      setCardTheme(STATE.cardTheme, false);
+      renderWordPills();
+      updateCapsulePreview();
+    }
+
+    function saveAndUpdateCapsule() {
+      const customWord = document.getElementById('custom-word-input').value.trim();
+      const activeWord = customWord || STATE.selectedWord;
+
+      const archive = getArchive();
+      archive[String(STATE.capsuleYear)] = {
+        name: document.getElementById('capsule-name').value.trim(),
+        word: activeWord,
+        theme: STATE.cardTheme,
+        goals: [
+          document.getElementById('goal-1').value.trim(),
+          document.getElementById('goal-2').value.trim(),
+          document.getElementById('goal-3').value.trim(),
+        ],
+      };
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(archive));
+      } catch (e) {}
+      updateCapsulePreview();
+    }
+
+    function renderWordPills() {
+      const customVal = document.getElementById('custom-word-input').value.trim();
+      const container = document.getElementById('word-pills');
+      container.innerHTML = CONFIG.words.map((word) => {
+        const selected = !customVal && word === STATE.selectedWord;
+        return `
+          <button
+            type="button"
+            onclick="selectWord('${word}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+              selected
+                ? 'bg-gold text-[#060913] border-gold font-semibold'
+                : 'bg-white/[0.04] text-[#94A3B8] border-white/[0.1] hover:border-gold/40 hover:text-[#F8FAFC]'
+            }"
+          >
+            ${word}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectWord(word) {
+      document.getElementById('custom-word-input').value = '';
+      STATE.selectedWord = word;
+      renderWordPills();
+      saveAndUpdateCapsule();
+    }
+
+    function spinGuidingWord() {
+      const others = CONFIG.words.filter((w) => w !== STATE.selectedWord);
+      selectWord(others[Math.floor(Math.random() * others.length)]);
+    }
+
+    function setCardTheme(themeKey, shouldSave = true) {
+      STATE.cardTheme = themeKey;
+      const t = CONFIG.themes[themeKey];
+      const preview = document.getElementById('story-preview');
+      preview.style.background = t.css;
+      document.getElementById('preview-word').style.color = t.accent;
+
+      ['obsidian', 'starlight', 'emerald'].forEach((k) => {
+        const btn = document.getElementById(`theme-btn-${k}`);
+        if (k === themeKey) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-medium border border-gold bg-gold/15 text-gold cursor-pointer transition';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/[0.04] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer transition';
+        }
+      });
+
+      if (shouldSave) saveAndUpdateCapsule();
+    }
+
+    function clearCapsule() {
+      document.getElementById('capsule-name').value = '';
+      document.getElementById('custom-word-input').value = '';
+      document.getElementById('goal-1').value = '';
+      document.getElementById('goal-2').value = '';
+      document.getElementById('goal-3').value = '';
+      STATE.selectedWord = CONFIG.words[0];
+      const archive = getArchive();
+      delete archive[String(STATE.capsuleYear)];
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(archive));
+      } catch (e) {}
+      renderWordPills();
+      updateCapsulePreview();
+      showToast(`Cleared ${STATE.capsuleYear} capsule`);
+    }
+
+    function updateCapsulePreview() {
+      const name = document.getElementById('capsule-name').value.trim() || 'Your Name';
+      const customWord = document.getElementById('custom-word-input').value.trim();
+      const activeWord = customWord || STATE.selectedWord;
+      const goals = [
+        document.getElementById('goal-1').value.trim(),
+        document.getElementById('goal-2').value.trim(),
+        document.getElementById('goal-3').value.trim(),
+      ].filter(Boolean);
+
+      document.getElementById('preview-name').textContent = name;
+      document.getElementById('preview-word').textContent = activeWord;
+      document.getElementById('preview-year').textContent = STATE.capsuleYear;
+
+      const goalsEl = document.getElementById('preview-goals');
+      if (goals.length === 0) {
+        goalsEl.innerHTML = `<li class="flex gap-2 opacity-60"><span class="text-gold font-mono">01</span><span>Add your intentions on the left</span></li>`;
+      } else {
+        goalsEl.innerHTML = goals
+          .map((g, idx) => `<li class="flex gap-2"><span class="text-gold font-mono shrink-0">0${idx + 1}</span><span class="break-words">${escapeHtml(g)}</span></li>`)
+          .join('');
+      }
+    }
+
+    ['capsule-name', 'custom-word-input', 'goal-1', 'goal-2', 'goal-3'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (id === 'custom-word-input') renderWordPills();
+        saveAndUpdateCapsule();
+      });
+    });
+
+    function downloadStoryCard() {
+      const W = 1080;
+      const H = 1920;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const theme = CONFIG.themes[STATE.cardTheme];
+      const activeWord = document.getElementById('custom-word-input').value.trim() || STATE.selectedWord;
+
+      ctx.fillStyle = theme.bg2;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(W / 2, H * 0.34, 40, W / 2, H * 0.34, 760);
+      glow.addColorStop(0, theme.glow);
+      glow.addColorStop(0.55, theme.bg1);
+      glow.addColorStop(1, theme.bg2);
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle star speckles
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      for (let i = 0; i < 65; i++) {
+        const sx = ((i * 197) % (W - 160)) + 80;
+        const sy = ((i * 313) % (H - 160)) + 80;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(245, 197, 99, 0.3)';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 72, 72, W - 144, H - 144, 48);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 28px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('TIME CAPSULE', 130, 175);
+
+      ctx.fillStyle = theme.accent;
+      ctx.textAlign = 'right';
+      ctx.fillText(String(STATE.capsuleYear), W - 130, 175);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 28px "JetBrains Mono", monospace';
+      ctx.fillText('WORD OF THE YEAR', W / 2, 620);
+
+      ctx.fillStyle = theme.accent;
+      ctx.font = '600 128px "Playfair Display", Georgia, serif';
+      ctx.fillText(activeWord, W / 2, 765);
+
+      ctx.fillStyle = 'rgba(245, 197, 99, 0.45)';
+      ctx.fillRect(W / 2 - 70, 845, 140, 3);
+
+      const goals = [
+        document.getElementById('goal-1').value.trim(),
+        document.getElementById('goal-2').value.trim(),
+        document.getElementById('goal-3').value.trim(),
+      ].filter(Boolean);
+      const finalGoals = goals.length > 0 ? goals : ['Stay focused, curious, and consistent'];
+
+      let cursorY = 980;
+      ctx.textAlign = 'left';
+      finalGoals.forEach((goal, idx) => {
+        ctx.fillStyle = theme.accent;
+        ctx.font = '600 32px "JetBrains Mono", monospace';
+        ctx.fillText(`0${idx + 1}`, 150, cursorY);
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '400 38px "Inter", sans-serif';
+        cursorY = wrapCanvasText(ctx, goal, 230, cursorY, W - 380, 54);
+        cursorY += 56;
+      });
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(130, H - 220);
+      ctx.lineTo(W - 130, H - 220);
+      ctx.stroke();
+
+      const name = document.getElementById('capsule-name').value.trim() || 'Your Name';
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '500 38px "Inter", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(name, 130, H - 145);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '400 28px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('New Year Studio', W - 130, H - 145);
+
+      const link = document.createElement('a');
+      link.download = `new-year-${STATE.capsuleYear}-${activeWord.toLowerCase().replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Story Card PNG downloaded!');
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+      return y;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  7. CELESTIAL STARFIELD + INTERACTIVE ROCKET FIREWORKS                     */
+    /* -------------------------------------------------------------------------- */
+    const starCanvas = document.getElementById('starfield-canvas');
+    const starCtx = starCanvas.getContext('2d');
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+
+    let stars = [];
+
+    function resizeCanvases() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+
+      const count = Math.min(110, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.4 + 0.3,
+        alpha: Math.random() * 0.6 + 0.15,
+        speed: Math.random() * 0.015 + 0.004,
+        phase: Math.random() * Math.PI * 2,
+      }));
+    }
+
+    function animateStarfield(t) {
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const s of stars) {
+        const twinkle = s.alpha + Math.sin(t * 0.0015 + s.phase) * 0.2;
+        starCtx.fillStyle = `rgba(248, 250, 252, ${Math.max(0.05, twinkle)})`;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fill();
+      }
+      requestAnimationFrame(animateStarfield);
+    }
+
+    function launchRocket(targetX, targetY) {
+      const startX = targetX + (Math.random() - 0.5) * 90;
+      const startY = window.innerHeight + 10;
+      const dx = targetX - startX;
+      const dy = targetY - startY;
+      const steps = 28 + Math.random() * 12;
+
+      STATE.rockets.push({
+        x: startX,
+        y: startY,
+        vx: dx / steps,
+        vy: dy / steps,
+        targetY,
+        trail: [],
+      });
+
+      if (!STATE.animatingFireworks) {
+        STATE.animatingFireworks = true;
+        requestAnimationFrame(tickFireworks);
+      }
+    }
+
+    function spawnExplosion(x, y) {
+      const count = 64;
+      const palettes = [
+        ['#F5C563', '#FDE68A', '#FFFBEB', '#FFFFFF'],
+        ['#F5C563', '#38BDF8', '#E0F2FE', '#FFFFFF'],
+        ['#FBBF24', '#FB7185', '#FDE68A', '#FFFFFF'],
+      ];
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+        const speed = 1.4 + Math.random() * 5.2;
+        STATE.particles.push({
+          x,
+          y,
+          px: x,
+          py: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.014,
+          radius: 1.3 + Math.random() * 2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+        });
+      }
+    }
+
+    function launchFireworksShow(bursts = 6) {
+      for (let i = 0; i < bursts; i++) {
+        setTimeout(() => {
+          const x = window.innerWidth * (0.15 + Math.random() * 0.7);
+          const y = window.innerHeight * (0.12 + Math.random() * 0.35);
+          launchRocket(x, y);
+        }, i * 240);
+      }
+    }
+
+    function tickFireworks() {
+      fwCtx.globalCompositeOperation = 'source-over';
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      fwCtx.globalCompositeOperation = 'lighter';
+
+      for (let i = STATE.rockets.length - 1; i >= 0; i--) {
+        const r = STATE.rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 6) r.trail.shift();
+        r.x += r.vx;
+        r.y += r.vy;
+
+        fwCtx.strokeStyle = 'rgba(253, 230, 138, 0.75)';
+        fwCtx.lineWidth = 2;
+        fwCtx.beginPath();
+        r.trail.forEach((pt, idx) => {
+          if (idx === 0) fwCtx.moveTo(pt.x, pt.y);
+          else fwCtx.lineTo(pt.x, pt.y);
+        });
+        fwCtx.lineTo(r.x, r.y);
+        fwCtx.stroke();
+
+        if (r.y <= r.targetY) {
+          spawnExplosion(r.x, r.y);
+          STATE.rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = STATE.particles.length - 1; i >= 0; i--) {
+        const p = STATE.particles[i];
+        p.px = p.x;
+        p.py = p.y;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          STATE.particles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.strokeStyle = p.color;
+        fwCtx.lineWidth = p.radius;
+        fwCtx.beginPath();
+        fwCtx.moveTo(p.px, p.py);
+        fwCtx.lineTo(p.x, p.y);
+        fwCtx.stroke();
+      }
+
+      fwCtx.globalAlpha = 1;
+      if (STATE.particles.length > 0 || STATE.rockets.length > 0) {
+        requestAnimationFrame(tickFireworks);
+      } else {
+        STATE.animatingFireworks = false;
+      }
+    }
+
+    // Click anywhere on background (non-interactive elements) to launch a firework
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, select, #share-modal > div, .glass-panel, .glass-card')) return;
+      launchRocket(e.clientX, Math.min(e.clientY, window.innerHeight * 0.65));
+    });
+
+    window.addEventListener('resize', resizeCanvases);
+
+    /* -------------------------------------------------------------------------- */
+    /*  8. BOOTSTRAP                                                              */
+    /* -------------------------------------------------------------------------- */
+    window.onload = function () {
+      resizeCanvases();
+      requestAnimationFrame(animateStarfield);
+      initPersonalization();
+      initCapsuleYearSelector();
+      loadCapsuleForYear(STATE.capsuleYear);
+      updateHeroCountdown();
+      renderRadarGrid();
+      setInterval(() => {
+        updateHeroCountdown();
+        renderRadarGrid();
+      }, 1000);
+    };
+  </script>
+</body>
+</html>
