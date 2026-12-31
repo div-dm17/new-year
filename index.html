@@ -35,39 +35,11 @@
 
   <style>
     /* ======================================================================== */
-    /*  THEME TOKENS: WARM BULB (LIGHT DEFAULT) & MIDNIGHT SKY (DARK)           */
+    /*  THEME TOKENS: SIMPLE (MIDNIGHT GLASS) & ALMANAC (BRASS OBSERVATORY)     */
     /* ======================================================================== */
     :root,
-    [data-theme="light"] {
-      --bg-base: #FAF4E8;
-      --bg-gradient:
-        radial-gradient(ellipse 90% 55% at 50% -5%, rgba(245, 158, 11, 0.22) 0%, rgba(251, 191, 36, 0.08) 45%, transparent 75%),
-        radial-gradient(circle at 15% 35%, rgba(234, 88, 12, 0.07) 0%, transparent 45%),
-        radial-gradient(circle at 85% 65%, rgba(245, 158, 11, 0.09) 0%, transparent 45%),
-        linear-gradient(180deg, #FAF4E8 0%, #F4E9D5 55%, #FAF4E8 100%);
-      --header-bg: rgba(250, 244, 232, 0.82);
-      --panel-bg: linear-gradient(180deg, rgba(255, 252, 245, 0.86) 0%, rgba(255, 248, 235, 0.72) 100%);
-      --card-bg: rgba(255, 251, 242, 0.72);
-      --card-hover-bg: rgba(255, 252, 246, 0.92);
-      --monolith-bg: linear-gradient(180deg, rgba(255, 253, 248, 0.95) 0%, rgba(247, 236, 214, 0.78) 100%);
-      --monolith-accent-bg: linear-gradient(180deg, rgba(254, 243, 199, 0.95) 0%, rgba(253, 230, 138, 0.45) 100%);
-      --border-subtle: rgba(146, 107, 56, 0.16);
-      --border-strong: rgba(217, 119, 6, 0.38);
-      --text-primary: #1F1812;
-      --text-secondary: #6B5B4B;
-      --text-muted: #8C7A68;
-      --accent: #C26A0A;
-      --accent-bright: #F59E0B;
-      --accent-contrast: #FFFDF8;
-      --accent-soft: rgba(245, 158, 11, 0.14);
-      --emerald-live: #059669;
-      --emerald-bg: rgba(5, 150, 105, 0.10);
-      --input-bg: rgba(255, 255, 255, 0.65);
-      --shadow-panel: 0 22px 50px -22px rgba(120, 72, 18, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      --shimmer-grad: linear-gradient(110deg, #B45309 20%, #F59E0B 48%, #B45309 75%);
-    }
-
-    [data-theme="dark"] {
+    [data-theme="dark"],
+    [data-theme="simple"] {
       --bg-base: #060913;
       --bg-gradient:
         radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 197, 99, 0.14) 0%, rgba(245, 197, 99, 0) 65%),
@@ -96,6 +68,35 @@
       --shimmer-grad: linear-gradient(110deg, #F5C563 20%, #FFF3C4 45%, #F5C563 70%);
     }
 
+    [data-theme="almanac"] {
+      --bg-base: #070A14;
+      --bg-gradient:
+        radial-gradient(ellipse 95% 45% at 50% 62%, rgba(217, 119, 6, 0.22) 0%, rgba(180, 83, 9, 0.08) 45%, transparent 72%),
+        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(245, 197, 99, 0.14) 0%, transparent 65%),
+        linear-gradient(180deg, #050811 0%, #0D1326 52%, #130F0B 100%);
+      --header-bg: rgba(7, 10, 20, 0.85);
+      --panel-bg: linear-gradient(180deg, rgba(22, 19, 15, 0.88) 0%, rgba(12, 14, 24, 0.92) 100%);
+      --card-bg: linear-gradient(180deg, rgba(30, 25, 19, 0.72) 0%, rgba(15, 18, 30, 0.78) 100%);
+      --card-hover-bg: linear-gradient(180deg, rgba(42, 34, 24, 0.86) 0%, rgba(20, 24, 38, 0.88) 100%);
+      --monolith-bg: linear-gradient(180deg, rgba(28, 24, 18, 0.92) 0%, rgba(12, 15, 26, 0.95) 100%);
+      --monolith-accent-bg: linear-gradient(180deg, rgba(217, 119, 6, 0.28) 0%, rgba(120, 53, 15, 0.18) 100%);
+      --border-subtle: rgba(217, 165, 86, 0.24);
+      --border-strong: rgba(245, 197, 99, 0.55);
+      --text-primary: #FAF3E3;
+      --text-secondary: #C8B89A;
+      --text-muted: #8C7B62;
+      --accent: #F5C563;
+      --accent-bright: #FDE68A;
+      --accent-contrast: #120D06;
+      --accent-soft: rgba(217, 119, 6, 0.18);
+      --emerald-live: #10B981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --input-bg: rgba(15, 13, 10, 0.7);
+      --shadow-panel: 0 24px 60px -20px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(245, 197, 99, 0.16);
+      --shimmer-grad: linear-gradient(110deg, #D97706 15%, #FDE68A 48%, #F59E0B 78%);
+    }
+
+    /* Firecracker / Sparkler Crosshair Cursor matching theme */
     html, body {
       background-color: var(--bg-base);
       background-image: var(--bg-gradient);
@@ -105,6 +106,22 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.35s ease, color 0.35s ease;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23F5C563' stroke-width='1.2' stroke-opacity='0.55' stroke-dasharray='3 2'/%3E%3Cpath d='M16 3v5M16 24v5M3 16h5M24 16h5' stroke='%23F5C563' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 11l1.6 3.4L21 16l-3.4 1.6L16 21l-1.6-3.4L11 16l3.4-1.6z' fill='%23FDE68A'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23EF4444'/%3E%3C/svg%3E") 16 16, crosshair;
+    }
+
+    /* Brass-riveted & Ribbon styling active in Almanac mode */
+    [data-theme="almanac"] .t-panel,
+    [data-theme="almanac"] .digit-monolith {
+      box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(253, 230, 138, 0.14);
+    }
+    .almanac-ribbon {
+      display: none;
+    }
+    [data-theme="almanac"] .almanac-ribbon {
+      display: inline-flex;
+    }
+    [data-theme="almanac"] #greeting-pill {
+      display: none;
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -361,18 +378,25 @@
 
       <!-- Compact Mobile-Friendly Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Warm Bulb / Midnight Theme Toggle -->
-        <button
-          id="theme-toggle-btn"
-          type="button"
-          onclick="toggleSiteTheme()"
-          title="Switch Warm Bulb / Midnight Theme"
-          aria-label="Toggle theme"
-          class="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 px-2.5 sm:px-3 rounded-xl text-xs font-medium t-card cursor-pointer"
-        >
-          <span id="theme-icon">🕯️</span>
-          <span class="hidden lg:inline" id="theme-label">Warm Bulb</span>
-        </button>
+        <!-- Two-Button Theme Switcher: Simple & Almanac -->
+        <div class="inline-flex items-center p-0.5 rounded-xl t-card" role="group" aria-label="Theme Switcher">
+          <button
+            id="btn-theme-simple"
+            type="button"
+            onclick="applySiteTheme('simple', true)"
+            class="h-8 px-2.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium transition cursor-pointer"
+          >
+            Simple
+          </button>
+          <button
+            id="btn-theme-almanac"
+            type="button"
+            onclick="applySiteTheme('almanac', true)"
+            class="h-8 px-2.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium transition cursor-pointer"
+          >
+            Almanac
+          </button>
+        </div>
 
         <!-- Sound Toggle -->
         <button
@@ -471,6 +495,13 @@
           <span id="greeting-subtext" class="text-xs sm:text-sm font-medium tracking-wide" style="color: var(--text-secondary);">
             New Year
           </span>
+        </div>
+
+        <!-- Almanac Brass Ribbon Banner (shown in Almanac theme) -->
+        <div class="almanac-ribbon items-center gap-2.5 px-6 py-1.5 rounded-md font-mono text-xs font-semibold uppercase tracking-[0.22em]" style="background: linear-gradient(180deg, #E5B95C 0%, #B45309 100%); color: #140D05; box-shadow: 0 6px 20px rgba(217, 119, 6, 0.35), inset 0 1px 0 #FEF3C7;">
+          <span>✦</span>
+          <span id="almanac-ribbon-text">NEW YEAR 2027</span>
+          <span>✦</span>
         </div>
       </div>
 
@@ -654,7 +685,54 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- STAGE 1: WHEEL-FIRST REVEAL (Only Wheel visible until spun!) -->
+      <div id="wheel-stage" class="t-panel rounded-[26px] p-6 sm:p-8 max-w-2xl mx-auto mb-8">
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="relative w-[230px] h-[230px] sm:w-[250px] sm:h-[250px] shrink-0 select-none">
+            <div id="wheel-pointer" class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 transition-transform duration-75" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">
+              <svg width="26" height="30" viewBox="0 0 26 30">
+                <path d="M13 30 L2 6 Q13 0 24 6 Z" fill="#D97706" stroke="#FEF3C7" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <canvas id="word-wheel-canvas" width="480" height="480" class="w-full h-full rounded-full shadow-xl"></canvas>
+
+            <button
+              type="button"
+              id="wheel-spin-btn"
+              onclick="spinWordWheel()"
+              class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full font-mono text-xs font-bold tracking-wider uppercase shadow-xl active:scale-95 transition cursor-pointer flex items-center justify-center z-10"
+              style="background: var(--accent); color: var(--accent-contrast); border: 3px solid #FEF3C7;"
+            >
+              SPIN
+            </button>
+          </div>
+
+          <div class="flex-1 text-center sm:text-left space-y-3">
+            <div class="text-[11px] font-mono uppercase tracking-[0.2em]" style="color: var(--accent);">
+              Step 1 · Spin Your Destiny
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-semibold">
+              <span id="wheel-result-word">Spin the Wheel</span>
+            </h3>
+            <p id="wheel-stage-desc" class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              Spin the wheel to reveal your guiding Word of the Year and unlock your <span class="capsule-target-year font-medium">2027</span> Time Capsule card.
+            </p>
+            <button
+              type="button"
+              id="wheel-spin-cta"
+              onclick="spinWordWheel()"
+              class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold t-accent-btn hover:brightness-110 active:scale-[0.98] transition cursor-pointer shadow-md"
+            >
+              <span>🎡</span>
+              <span id="wheel-cta-label">Spin to Unlock Capsule</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 2: TIME CAPSULE & STORY CARD (Hidden until wheel is spun!) -->
+      <div id="capsule-reveal-grid" class="hidden grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Editor -->
         <div class="lg:col-span-7 t-panel rounded-[26px] p-5 sm:p-8 space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -672,64 +750,15 @@
             </div>
           </div>
 
-          <!-- Interactive Spinning Word Wheel + Quick Pills -->
           <div>
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between mb-2">
               <label class="block text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">
-                Word of the Year Wheel
+                Or Quick-Pick Word
               </label>
-              <button type="button" id="spin-wheel-top-btn" onclick="spinWordWheel()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent);">
-                🎡 Spin the Wheel
+              <button type="button" onclick="spinWordWheel()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent);">
+                🎡 Spin Again
               </button>
             </div>
-
-            <!-- Gambling / Prize Wheel -->
-            <div class="t-card rounded-2xl p-4 sm:p-5 mb-3 flex flex-col sm:flex-row items-center gap-5">
-              <div class="relative w-[220px] h-[220px] sm:w-[240px] sm:h-[240px] shrink-0 select-none">
-                <!-- Top Pointer Flapper -->
-                <div id="wheel-pointer" class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 transition-transform duration-75" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));">
-                  <svg width="26" height="30" viewBox="0 0 26 30">
-                    <path d="M13 30 L2 6 Q13 0 24 6 Z" fill="#D97706" stroke="#FEF3C7" stroke-width="2"/>
-                  </svg>
-                </div>
-
-                <!-- High-DPI Wheel Canvas -->
-                <canvas id="word-wheel-canvas" width="480" height="480" class="w-full h-full rounded-full shadow-lg"></canvas>
-
-                <!-- Center SPIN Hub Button -->
-                <button
-                  type="button"
-                  id="wheel-spin-btn"
-                  onclick="spinWordWheel()"
-                  class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full font-mono text-xs font-bold tracking-wider uppercase shadow-xl active:scale-95 transition cursor-pointer flex items-center justify-center z-10"
-                  style="background: var(--accent); color: var(--accent-contrast); border: 3px solid #FEF3C7;"
-                >
-                  SPIN
-                </button>
-              </div>
-
-              <div class="flex-1 text-center sm:text-left space-y-2.5">
-                <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted);">
-                  Selected Word
-                </div>
-                <div id="wheel-result-word" class="font-serif text-3xl font-semibold" style="color: var(--accent);">
-                  Focus
-                </div>
-                <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
-                  Spin the wheel to let fate pick your guiding theme for <span class="capsule-target-year font-medium">2027</span>, or tap a pill below.
-                </p>
-                <button
-                  type="button"
-                  id="wheel-spin-cta"
-                  onclick="spinWordWheel()"
-                  class="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold t-accent-btn hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
-                >
-                  <span>🎡</span>
-                  <span>Spin for Your Word</span>
-                </button>
-              </div>
-            </div>
-
             <div id="word-pills" class="flex flex-wrap gap-2"></div>
           </div>
 
@@ -913,8 +942,8 @@
       targetYear: Number.isFinite(paramYear) && paramYear >= 2020 && paramYear <= 2100
         ? paramYear
         : nowInit.getFullYear() + 1,
-      toName: (urlParams.get('to') || '').trim().slice(0, 40),
-      fromName: (urlParams.get('from') || '').trim().slice(0, 40),
+      toName: capitalizeName((urlParams.get('to') || '').trim().slice(0, 40)),
+      fromName: capitalizeName((urlParams.get('from') || '').trim().slice(0, 40)),
       customMsg: (urlParams.get('msg') || '').trim().slice(0, 120),
       words: ['Focus', 'Build', 'Consistency', 'Freedom', 'Courage', 'Clarity', 'Balance', 'Momentum', 'Wonder', 'Gratitude'],
       cities: [
@@ -928,7 +957,7 @@
         { name: 'New York', label: 'United States', tz: 'America/New_York' },
       ],
       storageKey: 'new_year_studio_archive_v4',
-      themeKey: 'new_year_studio_site_theme_v2',
+      themeKey: 'new_year_studio_theme_v3',
       cardThemes: {
         ivory: {
           css: 'radial-gradient(circle at 50% 20%, rgba(245,158,11,0.22) 0%, #FAF3E3 58%, #EFE2C8 100%)',
@@ -978,7 +1007,7 @@
     };
 
     const STATE = {
-      siteTheme: 'dark',
+      siteTheme: 'almanac',
       selectedWord: CONFIG.words[0],
       capsuleYear: CONFIG.targetYear,
       cardTheme: 'obsidian',
@@ -997,6 +1026,11 @@
       animatingFireworks: false,
     };
 
+    function capitalizeName(str) {
+      if (!str) return '';
+      return str.replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
     function escapeHtml(str) {
       const div = document.createElement('div');
       div.textContent = str;
@@ -1004,38 +1038,42 @@
     }
 
     /* -------------------------------------------------------------------------- */
-    /*  2. SITE THEME (WARM BULB LIGHT vs MIDNIGHT DARK)                          */
+    /*  2. SITE THEME (SIMPLE vs ALMANAC)                                         */
     /* -------------------------------------------------------------------------- */
-    function applySiteTheme(theme) {
-      STATE.siteTheme = theme === 'light' ? 'light' : 'dark';
+    function applySiteTheme(theme, notify = false) {
+      STATE.siteTheme = theme === 'simple' ? 'simple' : 'almanac';
       document.documentElement.setAttribute('data-theme', STATE.siteTheme);
-      document.getElementById('meta-theme-color').setAttribute('content', STATE.siteTheme === 'light' ? '#FAF4E8' : '#060913');
-      document.getElementById('theme-icon').textContent = STATE.siteTheme === 'light' ? '🕯️' : '🌙';
-      document.getElementById('theme-label').textContent = STATE.siteTheme === 'light' ? 'Warm Bulb' : 'Midnight';
+      document.getElementById('meta-theme-color').setAttribute('content', '#060913');
+
+      const simpleBtn = document.getElementById('btn-theme-simple');
+      const almanacBtn = document.getElementById('btn-theme-almanac');
+      if (simpleBtn && almanacBtn) {
+        if (STATE.siteTheme === 'simple') {
+          simpleBtn.style.cssText = 'background: var(--accent); color: var(--accent-contrast); font-weight: 600;';
+          almanacBtn.style.cssText = 'background: transparent; color: var(--text-secondary);';
+        } else {
+          almanacBtn.style.cssText = 'background: linear-gradient(180deg, #E5B95C 0%, #B45309 100%); color: #140D05; font-weight: 600; box-shadow: inset 0 1px 0 #FEF3C7;';
+          simpleBtn.style.cssText = 'background: transparent; color: var(--text-secondary);';
+        }
+      }
+
       const lights = document.getElementById('string-lights');
-      if (lights) lights.classList.toggle('hidden', STATE.siteTheme === 'dark');
+      if (lights) lights.classList.add('hidden');
       try {
         localStorage.setItem(CONFIG.themeKey, STATE.siteTheme);
       } catch (e) {}
-    }
-
-    function toggleSiteTheme() {
-      applySiteTheme(STATE.siteTheme === 'light' ? 'dark' : 'light');
-      if (STATE.siteTheme === 'dark' && STATE.cardTheme === 'ivory') {
-        setCardTheme('obsidian');
-      } else if (STATE.siteTheme === 'light' && STATE.cardTheme === 'obsidian') {
-        setCardTheme('ivory');
+      if (typeof drawWordWheel === 'function') drawWordWheel();
+      if (notify) {
+        showToast(STATE.siteTheme === 'almanac' ? 'Almanac theme active' : 'Simple theme active');
       }
-      drawWordWheel();
-      showToast(STATE.siteTheme === 'light' ? 'Warm Bulb theme active' : 'Midnight theme active');
     }
 
     function initSiteTheme() {
-      let saved = 'dark';
+      let saved = 'almanac';
       try {
-        saved = localStorage.getItem(CONFIG.themeKey) || 'dark';
+        saved = localStorage.getItem(CONFIG.themeKey) || 'almanac';
       } catch (e) {}
-      applySiteTheme(saved);
+      applySiteTheme(saved, false);
     }
 
     function initPersonalization() {
@@ -1044,6 +1082,8 @@
       document.getElementById('nav-year-badge').textContent = year;
       document.getElementById('hero-year').textContent = year;
       document.getElementById('finale-year').textContent = year;
+      const rib = document.getElementById('almanac-ribbon-text');
+      if (rib) rib.textContent = `NEW YEAR ${year}`;
       document.querySelectorAll('.decree-year').forEach((el) => (el.textContent = year));
       document.querySelectorAll('.capsule-target-year').forEach((el) => (el.textContent = year));
 
@@ -1768,6 +1808,18 @@
       }
     }
 
+    function revealCapsuleCard(winningWord) {
+      const grid = document.getElementById('capsule-reveal-grid');
+      if (grid && grid.classList.contains('hidden')) {
+        grid.classList.remove('hidden');
+        grid.classList.add('grid');
+      }
+      const desc = document.getElementById('wheel-stage-desc');
+      const ctaLabel = document.getElementById('wheel-cta-label');
+      if (desc) desc.textContent = `Your ${STATE.capsuleYear} word is "${winningWord}". Customize your Time Capsule & Story Card below!`;
+      if (ctaLabel) ctaLabel.textContent = 'Spin Again';
+    }
+
     function spinWordWheel() {
       if (STATE.wheelSpinning) return;
       STATE.wheelSpinning = true;
@@ -1816,8 +1868,9 @@
           const winIdx = Math.floor(finalRel / sliceAngle) % words.length;
           const winningWord = words[winIdx];
           selectWord(winningWord);
-          launchFireworksShow(3);
-          showToast(`Wheel landed on "${winningWord}"!`);
+          revealCapsuleCard(winningWord);
+          launchFireworksShow(4);
+          showToast(`Unlocked "${winningWord}" Time Capsule!`);
         }
       }
 
