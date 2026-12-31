@@ -496,15 +496,10 @@
   <!-- Interactive Fireworks Overlay Canvas -->
   <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
 
-  <!-- 3D Folding 2-Page Musical Greeting Card Overlay (auto-shown for ?to= or ?from= links, or via Preview) -->
-  <div id="decree-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500 overflow-hidden" style="background: radial-gradient(circle at 50% 35%, rgba(28, 39, 66, 0.96) 0%, rgba(8, 12, 22, 0.98) 75%); backdrop-filter: blur(12px);">
-    <div id="bookSkyLayer" class="hidden fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+  <!-- 3D Folding 2-Page Lunar New Year Musical Greeting Card Overlay (auto-shown for ?to= or ?from= links, or via Preview) -->
+  <div id="decree-overlay" class="book-lunar hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500 overflow-hidden" style="background: radial-gradient(circle at 50% 30%, rgba(58, 11, 16, 0.96) 0%, rgba(28, 5, 8, 0.98) 75%); backdrop-filter: blur(12px);">
+    <div id="bookSkyLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
     <div class="book-stage relative z-10">
-      <!-- Card Style Switcher -->
-      <div class="inline-flex items-center p-0.5 rounded-full bg-white/10 border border-[#d4af37]/35">
-        <button type="button" id="book-style-classic" onclick="setBookStyle('classic')" class="px-3.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer">Classic Gold</button>
-        <button type="button" id="book-style-lunar" onclick="setBookStyle('lunar')" class="px-3.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer">🏮 Lunar New Year</button>
-      </div>
 
       <div class="greeting-book" id="cardBook" role="button" tabindex="0" aria-label="Open New Year Greeting Card" onclick="toggleGreetingBook()">
         <!-- Inside Right Page -->
@@ -558,7 +553,7 @@
         <button type="button" id="toggleCardBtn" onclick="toggleGreetingBook()" class="px-4 py-2 rounded-full text-xs font-medium bg-white/10 text-[#f6e3a1] border border-[#d4af37]/40 hover:bg-[#d4af37]/20 transition cursor-pointer">
           Open Card
         </button>
-        <button type="button" onclick="enterCelebrationFromCard()" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#F5C563] text-[#120D06] hover:brightness-110 transition cursor-pointer shadow-lg">
+        <button type="button" id="enterCelebrationBtn" onclick="enterCelebrationFromCard()" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#F5C563] text-[#120D06] hover:brightness-110 transition cursor-pointer shadow-lg tabular-nums">
           Enter Celebration &amp; Countdown →
         </button>
       </div>
@@ -1218,14 +1213,6 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">3D Card Theme</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="share-card-classic" onclick="setShareCardStyle('classic')" class="py-2 rounded-xl text-xs font-semibold cursor-pointer transition">Classic Gold</button>
-            <button type="button" id="share-card-lunar" onclick="setShareCardStyle('lunar')" class="py-2 rounded-xl text-xs font-semibold cursor-pointer transition">🏮 Lunar New Year</button>
-          </div>
-        </div>
-
-        <div>
           <label class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);">Shareable Link</label>
           <div class="flex items-center gap-2">
             <input id="generated-url" type="text" readonly class="w-full px-3 py-2.5 rounded-xl t-input font-mono text-[11px]" />
@@ -1319,7 +1306,7 @@
       toName: capitalizeName((urlParams.get('to') || '').trim().slice(0, 40)),
       fromName: capitalizeName((urlParams.get('from') || '').trim().slice(0, 40)),
       customMsg: (urlParams.get('msg') || '').trim().slice(0, 120),
-      cardStyle: urlParams.get('card') === 'lunar' ? 'lunar' : 'classic',
+      cardStyle: 'lunar',
       words: ['Focus', 'Build', 'Consistency', 'Freedom', 'Courage', 'Clarity', 'Balance', 'Momentum', 'Wonder', 'Gratitude'],
       cities: [
         { name: 'Auckland', label: 'New Zealand', tz: 'Pacific/Auckland' },
@@ -1918,19 +1905,46 @@
       });
     }
 
+    let cardAutoEnterInterval = null;
+
+    function clearCardAutoEnter() {
+      if (cardAutoEnterInterval) {
+        clearInterval(cardAutoEnterInterval);
+        cardAutoEnterInterval = null;
+      }
+      const enterBtn = document.getElementById('enterCelebrationBtn');
+      if (enterBtn) enterBtn.textContent = 'Enter Celebration & Countdown →';
+    }
+
+    function startCardAutoEnter() {
+      clearCardAutoEnter();
+      let remaining = 15;
+      const enterBtn = document.getElementById('enterCelebrationBtn');
+      if (enterBtn) enterBtn.textContent = `Entering Main Site (${remaining}s) →`;
+      cardAutoEnterInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearCardAutoEnter();
+          enterCelebrationFromCard();
+        } else if (enterBtn) {
+          enterBtn.textContent = `Entering Main Site (${remaining}s) →`;
+        }
+      }, 1000);
+    }
+
     function showDecreeOverlay(force = false) {
       if (!force && !CONFIG.toName && !CONFIG.fromName) return;
-      setBookStyle(CONFIG.cardStyle);
+      clearCardAutoEnter();
+      initLunarSkyLayer();
+      initBookLeds();
 
       const overlay = document.getElementById('decree-overlay');
       const book = document.getElementById('cardBook');
       const toggleBtn = document.getElementById('toggleCardBtn');
       const to = CONFIG.toName || 'Friend';
       const from = CONFIG.fromName || 'New Year Studio';
-      const defaultMsg = CONFIG.cardStyle === 'lunar'
-        ? `Happy New Year! Wishing you prosperity, good health, and golden moments all year long.`
-        : `May ${CONFIG.targetYear} bring calm mornings, bold wins, good health, and memories worth keeping. Here's to brighter days ahead.`;
-      const msg = CONFIG.customMsg || defaultMsg;
+      const msg = CONFIG.customMsg ||
+        `Happy New Year! Wishing you prosperity, good health, and golden moments all year long.`;
 
       document.getElementById('bookCoverTo').textContent = `For ${to}`;
       document.getElementById('bookMsgTo').textContent = `Dear ${to},`;
@@ -1953,19 +1967,17 @@
       if (isOpen) {
         STATE.soundEnabled = true;
         ensureAudioCtx();
-        if (CONFIG.cardStyle === 'lunar') {
-          playLunarChimes();
-        } else {
-          playWelcomeChime();
-          startNewYearMusic();
-        }
+        playLunarChimes();
         launchFireworksShow(5);
+        startCardAutoEnter();
       } else {
+        clearCardAutoEnter();
         stopNewYearMusic();
       }
     }
 
     function enterCelebrationFromCard() {
+      clearCardAutoEnter();
       const overlay = document.getElementById('decree-overlay');
       overlay.style.opacity = '0';
       setTimeout(() => {
