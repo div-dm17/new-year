@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" class="scroll-smooth">
+<html lang="en" data-theme="dark" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,7 @@
   <meta property="og:title" content="Happy New Year — New Year Studio" />
   <meta property="og:description" content="Live midnight countdown, global New Year wave, and your personal Time Capsule card." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#FAF4E8" id="meta-theme-color" />
+  <meta name="theme-color" content="#060913" id="meta-theme-color" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -826,10 +826,10 @@
     };
 
     const STATE = {
-      siteTheme: 'light',
+      siteTheme: 'dark',
       selectedWord: CONFIG.words[0],
       capsuleYear: CONFIG.targetYear,
-      cardTheme: 'ivory',
+      cardTheme: 'obsidian',
       midnightCelebrated: false,
       previewMidnight: false,
       soundEnabled: false,
@@ -852,11 +852,13 @@
     /*  2. SITE THEME (WARM BULB LIGHT vs MIDNIGHT DARK)                          */
     /* -------------------------------------------------------------------------- */
     function applySiteTheme(theme) {
-      STATE.siteTheme = theme === 'dark' ? 'dark' : 'light';
+      STATE.siteTheme = theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', STATE.siteTheme);
       document.getElementById('meta-theme-color').setAttribute('content', STATE.siteTheme === 'light' ? '#FAF4E8' : '#060913');
       document.getElementById('theme-icon').textContent = STATE.siteTheme === 'light' ? '🕯️' : '🌙';
       document.getElementById('theme-label').textContent = STATE.siteTheme === 'light' ? 'Warm Bulb' : 'Midnight';
+      const lights = document.getElementById('string-lights');
+      if (lights) lights.classList.toggle('hidden', STATE.siteTheme === 'dark');
       try {
         localStorage.setItem(CONFIG.themeKey, STATE.siteTheme);
       } catch (e) {}
@@ -869,9 +871,9 @@
     }
 
     function initSiteTheme() {
-      let saved = 'light';
+      let saved = 'dark';
       try {
-        saved = localStorage.getItem(CONFIG.themeKey) || 'light';
+        saved = localStorage.getItem(CONFIG.themeKey) || 'dark';
       } catch (e) {}
       applySiteTheme(saved);
     }
@@ -1284,7 +1286,7 @@
       const word = data.word || CONFIG.words[0];
       STATE.selectedWord = word;
       document.getElementById('custom-word-input').value = CONFIG.words.includes(word) ? '' : word;
-      STATE.cardTheme = data.theme && CONFIG.cardThemes[data.theme] ? data.theme : 'ivory';
+      STATE.cardTheme = data.theme && CONFIG.cardThemes[data.theme] ? data.theme : 'obsidian';
 
       setCardTheme(STATE.cardTheme, false);
       renderWordPills();
