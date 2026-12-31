@@ -1699,6 +1699,7 @@
       STATE.musicPlaying = false;
       clearTimeout(STATE.musicTimer);
       STATE.musicTimer = null;
+      if (typeof stopLunarChimes === 'function') stopLunarChimes();
       const icon = document.getElementById('music-hero-icon');
       const label = document.getElementById('music-hero-label');
       if (icon) icon.textContent = '🎵';
@@ -1901,10 +1902,21 @@
       if (updateUrl) updateGeneratedUrl();
     }
 
+    let lunarMusicTimer = null;
+
+    function stopLunarChimes() {
+      if (lunarMusicTimer) {
+        clearTimeout(lunarMusicTimer);
+        lunarMusicTimer = null;
+      }
+    }
+
     function playLunarChimes() {
-      if (!STATE.soundEnabled) return;
+      stopLunarChimes();
+      if (!STATE.soundEnabled || !STATE.musicPlaying) return;
       ensureAudioCtx();
       if (!STATE.audioCtx || STATE.audioCtx.state === 'suspended') return;
+
       const notes = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0, C6: 1046.5 };
       const melody = [
         ['C5', 0.35], ['E5', 0.35], ['G5', 0.55],
@@ -1928,6 +1940,10 @@
         osc.stop(start + dur + 0.45);
         t += dur;
       });
+
+      lunarMusicTimer = setTimeout(() => {
+        if (STATE.soundEnabled && STATE.musicPlaying) playLunarChimes();
+      }, t * 1000 + 700);
     }
 
     let cardAutoEnterInterval = null;
@@ -1991,12 +2007,20 @@
 
       if (isOpen) {
         STATE.soundEnabled = true;
+        STATE.musicPlaying = true;
         ensureAudioCtx();
+        document.getElementById('sound-icon-off').classList.add('hidden');
+        document.getElementById('sound-icon-on').classList.remove('hidden');
+        const mIcon = document.getElementById('music-hero-icon');
+        const mLabel = document.getElementById('music-hero-label');
+        if (mIcon) mIcon.textContent = '⏸';
+        if (mLabel) mLabel.textContent = 'Pause Music';
         playLunarChimes();
         launchFireworksShow(5);
         startCardAutoEnter();
       } else {
         clearCardAutoEnter();
+        stopLunarChimes();
         stopNewYearMusic();
       }
     }
