@@ -6,8 +6,11 @@
   <title>New Year Studio — Evergreen Countdown &amp; Time Capsule</title>
   <meta name="description" content="An evergreen New Year countdown, global midnight wave tracker, and yearly time capsule." />
   <meta property="og:title" content="Happy New Year — New Year Studio" />
-  <meta property="og:description" content="Live midnight countdown, global New Year wave, and your personal Time Capsule card." />
+  <meta property="og:description" content="Open your personalized New Year celebration card, live countdown, and Time Capsule." />
+  <meta property="og:image" content="https://div-dm17.github.io/new-year/og-card.jpg" />
   <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://div-dm17.github.io/new-year/og-card.jpg" />
   <meta name="theme-color" content="#060913" id="meta-theme-color" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060913'/%3E%3Cpath d='M32 8l6 17 17 7-17 7-6 17-6-17-17-7 17-7z' fill='%23F5C563'/%3E%3C/svg%3E" />
 
@@ -899,6 +902,41 @@
           </div>
         </div>
 
+        <!-- WhatsApp Card & Link Actions -->
+        <div class="pt-1 space-y-2.5">
+          <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted);">
+            Send on WhatsApp
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="downloadGreetingPoster(false)"
+              class="min-h-[44px] px-3 py-2.5 rounded-xl t-card text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5"
+              style="color: var(--text-primary); border-color: var(--border-strong);"
+            >
+              <span>🖼️</span>
+              <span>Card Only (PNG)</span>
+            </button>
+            <button
+              type="button"
+              onclick="shareOnWhatsApp()"
+              class="min-h-[44px] px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5"
+              style="background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35);"
+            >
+              <span>💬</span>
+              <span>WhatsApp + Link</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="downloadGreetingPoster(true)"
+            class="w-full min-h-[42px] px-3 py-2 rounded-xl t-card text-xs font-medium cursor-pointer"
+            style="color: var(--accent);"
+          >
+            ✨ Download Poster with Link Stamp (PNG)
+          </button>
+        </div>
+
         <!-- Native Mobile Share Button (shown when navigator.share is available) -->
         <button
           id="native-share-btn"
@@ -907,7 +945,7 @@
           class="hidden w-full min-h-[44px] py-2.5 rounded-xl t-card text-sm font-semibold cursor-pointer"
           style="color: var(--accent); border-color: var(--border-strong);"
         >
-          Share via WhatsApp / Apps
+          Share Poster + Link via Apps
         </button>
 
         <button
@@ -1606,16 +1644,154 @@
       showToast('Personalized link copied!');
     }
 
+    function buildGreetingPosterCanvas(includeLink) {
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const to = capitalizeName(document.getElementById('share-to').value.trim());
+      const from = capitalizeName(document.getElementById('share-from').value.trim());
+      const msg = document.getElementById('share-msg').value.trim() ||
+        `May ${CONFIG.targetYear} bring bold beginnings, quiet peace, and moments worth keeping.`;
+      const url = document.getElementById('generated-url').value;
+
+      // Midnight Observatory & Brass backdrop
+      ctx.fillStyle = '#060913';
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(W / 2, H * 0.38, 40, W / 2, H * 0.38, 650);
+      glow.addColorStop(0, 'rgba(245, 197, 99, 0.22)');
+      glow.addColorStop(0.55, 'rgba(13, 19, 38, 0.85)');
+      glow.addColorStop(1, '#060913');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.45)';
+      for (let i = 0; i < 55; i++) {
+        const sx = ((i * 197) % (W - 140)) + 70;
+        const sy = ((i * 271) % (H - 140)) + 70;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Double gold filigree frame
+      ctx.strokeStyle = 'rgba(245, 197, 99, 0.45)';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 56, 56, W - 112, H - 112, 42);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(245, 197, 99, 0.16)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, 74, 74, W - 148, H - 148, 30);
+      ctx.stroke();
+
+      // Top ribbon pill
+      ctx.fillStyle = '#F5C563';
+      roundRect(ctx, W / 2 - 170, 130, 340, 50, 25);
+      ctx.fill();
+      ctx.fillStyle = '#120D06';
+      ctx.font = '600 22px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`✦  NEW YEAR ${CONFIG.targetYear}  ✦`, W / 2, 163);
+
+      // Recipient eyebrow
+      if (to) {
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = '500 38px "Playfair Display", Georgia, serif';
+        ctx.fillText(`For ${to}`, W / 2, 290);
+      }
+
+      // Main Headline
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 84px "Playfair Display", Georgia, serif';
+      ctx.fillText('Happy New Year', W / 2, 430);
+      ctx.fillStyle = '#F5C563';
+      ctx.font = '700 112px "Playfair Display", Georgia, serif';
+      ctx.fillText(String(CONFIG.targetYear), W / 2, 555);
+
+      // Divider
+      ctx.fillStyle = 'rgba(245, 197, 99, 0.5)';
+      ctx.fillRect(W / 2 - 80, 625, 160, 3);
+
+      // Greeting Quote
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = 'italic 38px "Playfair Display", Georgia, serif';
+      let nextY = wrapCanvasText(ctx, `“${msg}”`, W / 2, 730, W - 240, 56);
+
+      // Sender attribution
+      if (from) {
+        ctx.fillStyle = '#F5C563';
+        ctx.font = '500 30px "Inter", sans-serif';
+        ctx.fillText(`— Warm wishes from ${from}`, W / 2, Math.min(nextY + 95, 1070));
+      }
+
+      // Footer (optional link stamp for WhatsApp trust)
+      ctx.strokeStyle = 'rgba(245, 197, 99, 0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(120, H - 175);
+      ctx.lineTo(W - 120, H - 175);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 22px "JetBrains Mono", monospace';
+      if (includeLink) {
+        ctx.fillText('OPEN YOUR INTERACTIVE CELEBRATION:', W / 2, H - 130);
+        ctx.fillStyle = '#F5C563';
+        ctx.font = '500 21px "JetBrains Mono", monospace';
+        const shortUrl = url.replace(/^https?:\/\//, '').slice(0, 58);
+        ctx.fillText(shortUrl, W / 2, H - 96);
+      } else {
+        ctx.fillText(`NEW YEAR STUDIO  ·  ${CONFIG.targetYear}`, W / 2, H - 112);
+      }
+
+      return canvas;
+    }
+
+    function downloadGreetingPoster(includeLink) {
+      const canvas = buildGreetingPosterCanvas(includeLink);
+      const to = document.getElementById('share-to').value.trim().toLowerCase().replace(/\s+/g, '-');
+      const suffix = includeLink ? 'poster-with-link' : 'greeting-card';
+      const link = document.createElement('a');
+      link.download = `happy-new-year-${CONFIG.targetYear}${to ? '-' + to : ''}-${suffix}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(includeLink ? 'Poster with link downloaded!' : 'Greeting Card PNG downloaded!');
+    }
+
+    function shareOnWhatsApp() {
+      const url = document.getElementById('generated-url').value;
+      const to = capitalizeName(document.getElementById('share-to').value.trim());
+      const from = capitalizeName(document.getElementById('share-from').value.trim());
+      const greeting = to ? `✨ Happy New Year ${CONFIG.targetYear}, ${to}!` : `✨ Happy New Year ${CONFIG.targetYear}!`;
+      const senderLine = from ? `\nI sealed a special New Year card for you from ${from}.` : `\nI made a special New Year celebration card for you.`;
+      const text = `${greeting}${senderLine}\n\nOpen your Royal Decree & Countdown here:\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
     async function triggerNativeShare() {
       const url = document.getElementById('generated-url').value;
-      const to = document.getElementById('share-to').value.trim();
+      const to = capitalizeName(document.getElementById('share-to').value.trim());
       const title = to ? `Happy New Year ${CONFIG.targetYear}, ${to}!` : `Happy New Year ${CONFIG.targetYear}!`;
+      const text = `Open your personalized ${CONFIG.targetYear} Royal Decree & Countdown:`;
+
       try {
-        await navigator.share({
-          title,
-          text: `Open your personalized ${CONFIG.targetYear} New Year countdown & Time Capsule:`,
-          url,
-        });
+        const canvas = buildGreetingPosterCanvas(true);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        const file = new File([blob], `new-year-${CONFIG.targetYear}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title, text, url, files: [file] });
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        await navigator.share({ title, text, url });
       } catch (e) {}
     }
 
