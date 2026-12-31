@@ -299,30 +299,107 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Royal Decree Silk Thread & Wax Seal */
-    @keyframes sealPulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(245, 197, 99, 0.45); }
-      50% { transform: scale(1.06); box-shadow: 0 0 38px rgba(245, 197, 99, 0.75); }
+    /* 3D Folding 2-Page Musical Greeting Card */
+    .book-stage {
+      perspective: 1800px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
     }
-    .wax-seal-btn {
-      animation: sealPulse 2.4s ease-in-out infinite;
+    .greeting-book {
+      position: relative;
+      width: min(340px, 86vw);
+      height: 450px;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
     }
-    .decree-breaking #decree-thread-left {
-      transform: translateX(-45px) rotate(-6deg);
-      opacity: 0;
+    @media (min-width: 720px) {
+      .greeting-book.open { transform: translateX(50%); }
     }
-    .decree-breaking #decree-thread-right {
-      transform: translateX(45px) rotate(6deg);
-      opacity: 0;
+    @media (max-width: 719px) {
+      .greeting-book.open { transform: translateX(0) scale(0.92); }
     }
-    .decree-breaking #decree-wax-seal {
-      transform: scale(1.45);
-      opacity: 0;
+    .book-page {
+      position: absolute;
+      inset: 0;
+      border-radius: 6px 14px 14px 6px;
+      background: radial-gradient(circle at 10% 10%, rgba(255,255,255,0.65), transparent 60%), #fcf8ef;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 14px 0 24px -12px rgba(0, 0, 0, 0.14);
+      border: 1px solid #e9dfd0;
+      padding: 34px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      color: #23201c;
     }
-    .decree-breaking #decree-card {
-      transform: scale(1.04) translateY(-16px);
-      opacity: 0;
+    .cover-leaf {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1s cubic-bezier(0.25, 0.8, 0.25, 1);
+      z-index: 2;
     }
+    .greeting-book.open .cover-leaf { transform: rotateY(-180deg); }
+    .book-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 6px 14px 14px 6px;
+      overflow: hidden;
+    }
+    .book-front {
+      background: radial-gradient(circle at 50% 25%, #223659 0%, #152238 75%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), inset 0 0 0 10px #152238, inset 0 0 0 11px rgba(212, 175, 55, 0.38);
+      color: #f6e3a1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      text-align: center;
+    }
+    .book-inside-left {
+      transform: rotateY(180deg);
+      border-radius: 14px 6px 6px 14px;
+      background: radial-gradient(circle at 50% 45%, #fffdf8 0%, #f5ede0 100%);
+      border: 1px solid #e9dfd0;
+      box-shadow: -10px 18px 40px rgba(0, 0, 0, 0.35), inset -16px 0 26px -14px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      color: #23201c;
+    }
+    .led-ring {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+    .book-led {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffe082;
+      opacity: 0.25;
+    }
+    @keyframes ledBlink {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); box-shadow: 0 0 4px rgba(255, 213, 79, 0.2); }
+      50% { opacity: 1; transform: scale(1.28); box-shadow: 0 0 14px rgba(255, 213, 79, 0.95), 0 0 24px rgba(255, 193, 7, 0.6); }
+    }
+    .greeting-book.open .book-led { animation: ledBlink 1.6s ease-in-out infinite; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -337,48 +414,57 @@
   <!-- Interactive Fireworks Overlay Canvas -->
   <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
 
-  <!-- Royal Decree Invitation Overlay (auto-shown for ?to= or ?from= links, or via Preview) -->
-  <div id="decree-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500" style="background: rgba(4, 7, 15, 0.92); backdrop-filter: blur(12px);">
-    <div id="decree-card" class="relative w-full max-w-md rounded-[28px] p-7 sm:p-9 text-center transition-all duration-700 shadow-2xl" style="background: radial-gradient(circle at 50% 25%, rgba(245,197,99,0.16) 0%, #0B1020 58%, #060913 100%); border: 2px solid rgba(245,197,99,0.45); box-shadow: 0 30px 80px rgba(0,0,0,0.8), inset 0 0 0 6px rgba(245,197,99,0.08);">
-      <!-- Corner Ornaments -->
-      <div class="absolute top-3.5 left-3.5 w-5 h-5 border-t-2 border-l-2 border-[#F5C563]/60 rounded-tl-md"></div>
-      <div class="absolute top-3.5 right-3.5 w-5 h-5 border-t-2 border-r-2 border-[#F5C563]/60 rounded-tr-md"></div>
-      <div class="absolute bottom-3.5 left-3.5 w-5 h-5 border-b-2 border-l-2 border-[#F5C563]/60 rounded-bl-md"></div>
-      <div class="absolute bottom-3.5 right-3.5 w-5 h-5 border-b-2 border-r-2 border-[#F5C563]/60 rounded-br-md"></div>
+  <!-- 3D Folding 2-Page Musical Greeting Card Overlay (auto-shown for ?to= or ?from= links, or via Preview) -->
+  <div id="decree-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500" style="background: radial-gradient(circle at 50% 35%, rgba(28, 39, 66, 0.96) 0%, rgba(8, 12, 22, 0.98) 75%); backdrop-filter: blur(12px);">
+    <div class="book-stage">
+      <div class="greeting-book" id="cardBook" role="button" tabindex="0" aria-label="Open New Year Greeting Card" onclick="toggleGreetingBook()">
+        <!-- Inside Right Page -->
+        <div class="book-page">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-[#6b6359] mb-2" id="bookRightYear">Wishing You · 2027</p>
+            <h2 class="font-serif text-3xl font-bold text-[#152238] mb-3" id="bookMsgTo">Dear Friend,</h2>
+            <p class="font-serif text-lg leading-relaxed text-[#3a342c]" id="bookMsgText">
+              May this new year bring calm mornings, bold wins, good health, and memories worth keeping. Here's to brighter days ahead.
+            </p>
+          </div>
+          <div>
+            <div class="w-12 h-px bg-[#d4af37] mx-auto my-4"></div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#6b6359] mb-1">Warmly,</p>
+            <p class="font-serif italic text-2xl text-[#152238]" id="bookMsgFrom">Divyanshu</p>
+          </div>
+        </div>
 
-      <div class="text-[10px] font-mono uppercase tracking-[0.28em] text-[#F5C563]/85 mb-2">
-        Royal New Year Decree · Anno <span class="decree-year">2027</span>
+        <!-- Flipping Cover Leaf (Front Cover + Inside Left Page with Fairy LEDs) -->
+        <div class="cover-leaf">
+          <div class="book-face book-front">
+            <span class="font-mono text-[10px] uppercase tracking-[0.24em] text-[#f6e3a1]/75 mb-3">Season's Greetings</span>
+            <div class="font-serif text-6xl font-bold leading-none text-[#f6e3a1] mb-2 decree-year" style="text-shadow: 0 4px 18px rgba(212,175,55,0.35);">2027</div>
+            <div class="font-serif italic text-2xl mb-7">Happy New Year</div>
+            <div class="text-xs tracking-[0.1em] text-white px-5 py-2 rounded-full border border-[#d4af37]/50 mb-8" id="bookCoverTo">For You</div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f6e3a1]/85 animate-pulse">Tap to open card</span>
+          </div>
+
+          <div class="book-face book-inside-left">
+            <div class="led-ring" id="ledRing">
+              <div>
+                <div class="font-serif text-5xl font-bold text-[#152238] leading-none decree-year">2027</div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#6b6359] mt-1.5">Lights &amp; Chimes</div>
+              </div>
+            </div>
+            <p class="font-serif italic text-lg text-[#6b6359]">“A fresh chapter begins.”</p>
+          </div>
+        </div>
       </div>
 
-      <h2 id="decree-title" class="font-serif text-2xl sm:text-3xl font-semibold text-[#F8FAFC] leading-snug">
-        A Celebration Awaits
-      </h2>
-
-      <p id="decree-subtitle" class="mt-2.5 font-serif italic text-sm sm:text-base text-[#CBD5E1] leading-relaxed">
-        You are cordially invited to step into the New Year.
-      </p>
-
-      <!-- Clickable Silk Thread & Gold Wax Seal -->
-      <div class="relative my-8 flex items-center justify-center cursor-pointer select-none" onclick="breakDecreeSeal()">
-        <div id="decree-thread-left" class="h-[3px] flex-1 rounded-full transition-all duration-500" style="background: linear-gradient(90deg, transparent, #991B1B, #F5C563);"></div>
-
-        <button
-          id="decree-wax-seal"
-          type="button"
-          aria-label="Click thread or wax seal to open"
-          class="wax-seal-btn mx-2 w-20 h-20 rounded-full flex flex-col items-center justify-center transition-all duration-500 cursor-pointer shrink-0"
-          style="background: radial-gradient(circle at 35% 30%, #FDE68A, #D97706 55%, #78350F 100%); border: 2px solid #FEF3C7; color: #1F1812;"
-        >
-          <span class="text-lg leading-none">✦</span>
-          <span class="font-mono text-[10px] font-bold tracking-widest mt-0.5 decree-year">2027</span>
+      <!-- Controls below card -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-2">
+        <button type="button" id="toggleCardBtn" onclick="toggleGreetingBook()" class="px-4 py-2 rounded-full text-xs font-medium bg-white/10 text-[#f6e3a1] border border-[#d4af37]/40 hover:bg-[#d4af37]/20 transition cursor-pointer">
+          Open Card
         </button>
-
-        <div id="decree-thread-right" class="h-[3px] flex-1 rounded-full transition-all duration-500" style="background: linear-gradient(90deg, #F5C563, #991B1B, transparent);"></div>
+        <button type="button" onclick="enterCelebrationFromCard()" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#F5C563] text-[#120D06] hover:brightness-110 transition cursor-pointer shadow-lg">
+          Enter Celebration &amp; Countdown →
+        </button>
       </div>
-
-      <button type="button" onclick="breakDecreeSeal()" class="text-xs font-mono uppercase tracking-[0.2em] text-[#F5C563] hover:underline cursor-pointer">
-        Click the thread or seal to open
-      </button>
     </div>
   </div>
 
@@ -1093,7 +1179,7 @@
           class="w-full min-h-[42px] py-2 rounded-xl t-card text-xs font-medium cursor-pointer"
           style="color: var(--text-secondary);"
         >
-          👑 Preview Royal Decree Invitation
+          💌 Preview 3D Musical Greeting Card
         </button>
       </div>
     </div>
@@ -1115,10 +1201,13 @@
     const paramYear = parseInt(urlParams.get('year'), 10);
     const nowInit = new Date();
 
+    const isNewYearGrace = nowInit.getMonth() === 0 && nowInit.getDate() <= 3;
+    const defaultTargetYear = isNewYearGrace ? nowInit.getFullYear() : nowInit.getFullYear() + 1;
+
     const CONFIG = {
       targetYear: Number.isFinite(paramYear) && paramYear >= 2020 && paramYear <= 2100
         ? paramYear
-        : nowInit.getFullYear() + 1,
+        : defaultTargetYear,
       toName: capitalizeName((urlParams.get('to') || '').trim().slice(0, 40)),
       fromName: capitalizeName((urlParams.get('from') || '').trim().slice(0, 40)),
       customMsg: (urlParams.get('msg') || '').trim().slice(0, 120),
@@ -1598,48 +1687,72 @@
       }
     }
 
+    function initBookLeds() {
+      const ledRing = document.getElementById('ledRing');
+      if (!ledRing || ledRing.dataset.ready) return;
+      ledRing.dataset.ready = '1';
+      const count = 16;
+      const radius = 88;
+      const colors = ['#ffe082', '#ffd54f', '#fff3cd', '#ffb74d'];
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+        const led = document.createElement('span');
+        led.className = 'book-led';
+        led.style.left = `${95 + Math.cos(angle) * radius - 4}px`;
+        led.style.top = `${95 + Math.sin(angle) * radius - 4}px`;
+        led.style.background = colors[i % colors.length];
+        led.style.animationDelay = `${(i * 0.14).toFixed(2)}s`;
+        ledRing.appendChild(led);
+      }
+    }
+
     function showDecreeOverlay(force = false) {
       if (!force && !CONFIG.toName && !CONFIG.fromName) return;
+      initBookLeds();
+
       const overlay = document.getElementById('decree-overlay');
-      const title = document.getElementById('decree-title');
-      const sub = document.getElementById('decree-subtitle');
+      const book = document.getElementById('cardBook');
+      const toggleBtn = document.getElementById('toggleCardBtn');
+      const to = CONFIG.toName || 'Friend';
+      const from = CONFIG.fromName || 'New Year Studio';
+      const msg = CONFIG.customMsg ||
+        `May ${CONFIG.targetYear} bring calm mornings, bold wins, good health, and memories worth keeping. Here's to brighter days ahead.`;
 
-      if (CONFIG.toName && CONFIG.fromName) {
-        title.textContent = `For ${CONFIG.toName}`;
-        sub.textContent = `A Royal New Year greeting sealed by ${CONFIG.fromName}.`;
-      } else if (CONFIG.toName) {
-        title.textContent = `For ${CONFIG.toName}`;
-        sub.textContent = `A Royal New Year greeting awaits inside.`;
-      } else if (CONFIG.fromName) {
-        title.textContent = `A Wish From ${CONFIG.fromName}`;
-        sub.textContent = `You are cordially invited to celebrate ${CONFIG.targetYear}.`;
-      } else {
-        title.textContent = `Happy New Year ${CONFIG.targetYear}`;
-        sub.textContent = `Break the royal seal to enter the celebration.`;
-      }
+      document.getElementById('bookCoverTo').textContent = `For ${to}`;
+      document.getElementById('bookMsgTo').textContent = `Dear ${to},`;
+      document.getElementById('bookMsgText').textContent = msg;
+      document.getElementById('bookMsgFrom').textContent = from;
+      document.getElementById('bookRightYear').textContent = `Wishing You · ${CONFIG.targetYear}`;
 
-      overlay.classList.remove('hidden', 'decree-breaking');
+      book.classList.remove('open');
+      if (toggleBtn) toggleBtn.textContent = 'Open Card';
+      overlay.classList.remove('hidden');
       overlay.style.opacity = '1';
     }
 
-    function breakDecreeSeal() {
+    function toggleGreetingBook() {
+      const book = document.getElementById('cardBook');
+      const toggleBtn = document.getElementById('toggleCardBtn');
+      const isOpen = book.classList.toggle('open');
+      if (toggleBtn) toggleBtn.textContent = isOpen ? 'Close Card' : 'Open Card';
+
+      if (isOpen) {
+        STATE.soundEnabled = true;
+        ensureAudioCtx();
+        playWelcomeChime();
+        startNewYearMusic();
+        launchFireworksShow(5);
+      } else {
+        stopNewYearMusic();
+      }
+    }
+
+    function enterCelebrationFromCard() {
       const overlay = document.getElementById('decree-overlay');
-      if (overlay.classList.contains('decree-breaking')) return;
-      overlay.classList.add('decree-breaking');
-
-      STATE.soundEnabled = true;
-      ensureAudioCtx();
-      playWelcomeChime();
-      startNewYearMusic();
-      launchFireworksShow(6);
-
+      overlay.style.opacity = '0';
       setTimeout(() => {
-        overlay.style.opacity = '0';
-        setTimeout(() => {
-          overlay.classList.add('hidden');
-          overlay.classList.remove('decree-breaking');
-        }, 450);
-      }, 420);
+        overlay.classList.add('hidden');
+      }, 450);
     }
 
     function updateHeroCountdown() {
