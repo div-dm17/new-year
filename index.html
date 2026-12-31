@@ -1632,13 +1632,26 @@
     /*  3. WEB AUDIO SYNTHESIS                                                    */
     /* -------------------------------------------------------------------------- */
     function ensureAudioCtx() {
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      } catch (e) {}
       if (!STATE.audioCtx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) STATE.audioCtx = new AudioCtx();
       }
-      if (STATE.audioCtx && STATE.audioCtx.state === 'suspended') {
-        STATE.audioCtx.resume().catch(() => {});
+      if (!STATE.audioCtx) return Promise.resolve();
+      if (STATE.audioCtx.state === 'suspended') {
+        // Silent 1-sample buffer unlock for iOS Safari
+        try {
+          const buf = STATE.audioCtx.createBuffer(1, 1, 22050);
+          const src = STATE.audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(STATE.audioCtx.destination);
+          src.start(0);
+        } catch (e) {}
+        return STATE.audioCtx.resume().catch(() => {});
       }
+      return Promise.resolve();
     }
 
     function toggleSound() {
@@ -1945,36 +1958,38 @@
     function playLunarChimes() {
       stopLunarChimes();
       if (!STATE.soundEnabled || !STATE.musicPlaying) return;
-      ensureAudioCtx();
-      if (!STATE.audioCtx || STATE.audioCtx.state === 'suspended') return;
+      ensureAudioCtx().then(() => {
+        if (!STATE.soundEnabled || !STATE.musicPlaying || !STATE.audioCtx) return;
+        if (STATE.audioCtx.state === 'suspended') return;
 
-      const notes = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0, C6: 1046.5 };
-      const melody = [
-        ['C5', 0.35], ['E5', 0.35], ['G5', 0.55],
-        ['A5', 0.35], ['G5', 0.35], ['E5', 0.55],
-        ['D5', 0.35], ['E5', 0.35], ['G5', 0.35], ['A5', 0.35],
-        ['C6', 1.1],
-      ];
-      let t = 0.2;
-      melody.forEach(([note, dur]) => {
-        const start = STATE.audioCtx.currentTime + t;
-        const osc = STATE.audioCtx.createOscillator();
-        const gain = STATE.audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(notes[note], start);
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + dur + 0.4);
-        osc.connect(gain);
-        gain.connect(STATE.audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + dur + 0.45);
-        t += dur;
+        const notes = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0, C6: 1046.5 };
+        const melody = [
+          ['C5', 0.35], ['E5', 0.35], ['G5', 0.55],
+          ['A5', 0.35], ['G5', 0.35], ['E5', 0.55],
+          ['D5', 0.35], ['E5', 0.35], ['G5', 0.35], ['A5', 0.35],
+          ['C6', 1.1],
+        ];
+        let t = 0.2;
+        melody.forEach(([note, dur]) => {
+          const start = STATE.audioCtx.currentTime + t;
+          const osc = STATE.audioCtx.createOscillator();
+          const gain = STATE.audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(notes[note], start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur + 0.4);
+          osc.connect(gain);
+          gain.connect(STATE.audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.45);
+          t += dur;
+        });
+
+        lunarMusicTimer = setTimeout(() => {
+          if (STATE.soundEnabled && STATE.musicPlaying) playLunarChimes();
+        }, t * 1000 + 700);
       });
-
-      lunarMusicTimer = setTimeout(() => {
-        if (STATE.soundEnabled && STATE.musicPlaying) playLunarChimes();
-      }, t * 1000 + 700);
     }
 
     let cardAutoEnterInterval = null;
