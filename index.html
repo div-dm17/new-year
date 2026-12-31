@@ -599,21 +599,13 @@
 
       <!-- Compact Mobile-Friendly Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Three-Button Theme Switcher: Simple, Skyline, Clockwork -->
+        <!-- Two-Button Theme Switcher: Skyline & Clockwork -->
         <div class="inline-flex items-center p-0.5 rounded-xl t-card" role="group" aria-label="Theme Switcher">
-          <button
-            id="btn-theme-simple"
-            type="button"
-            onclick="applySiteTheme('simple', true)"
-            class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-medium transition cursor-pointer"
-          >
-            Simple
-          </button>
           <button
             id="btn-theme-skyline"
             type="button"
             onclick="applySiteTheme('skyline', true)"
-            class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-medium transition cursor-pointer"
+            class="h-8 px-2.5 sm:px-3 rounded-lg text-[11px] font-medium transition cursor-pointer"
           >
             Skyline
           </button>
@@ -621,7 +613,7 @@
             id="btn-theme-clockwork"
             type="button"
             onclick="applySiteTheme('clockwork', true)"
-            class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-medium transition cursor-pointer"
+            class="h-8 px-2.5 sm:px-3 rounded-lg text-[11px] font-medium transition cursor-pointer"
           >
             Clockwork
           </button>
@@ -1403,19 +1395,17 @@
     /*  2. SITE THEME (SIMPLE / SKYLINE / CLOCKWORK)                              */
     /* -------------------------------------------------------------------------- */
     function applySiteTheme(theme, notify = false) {
-      const valid = ['simple', 'skyline', 'clockwork'];
+      const valid = ['skyline', 'clockwork'];
       STATE.siteTheme = valid.includes(theme) ? theme : 'skyline';
       document.documentElement.setAttribute('data-theme', STATE.siteTheme);
       document.getElementById('meta-theme-color').setAttribute('content', '#060913');
 
-      const labels = { simple: 'Simple', skyline: 'Skyline', clockwork: 'Clockwork' };
+      const labels = { skyline: 'Skyline', clockwork: 'Clockwork' };
       valid.forEach((key) => {
         const btn = document.getElementById(`btn-theme-${key}`);
         if (!btn) return;
         if (key === STATE.siteTheme) {
-          btn.style.cssText = key === 'simple'
-            ? 'background: var(--accent); color: var(--accent-contrast); font-weight: 600;'
-            : 'background: linear-gradient(180deg, #E5B95C 0%, #B45309 100%); color: #140D05; font-weight: 600; box-shadow: inset 0 1px 0 #FEF3C7;';
+          btn.style.cssText = 'background: linear-gradient(180deg, #E5B95C 0%, #B45309 100%); color: #140D05; font-weight: 600; box-shadow: inset 0 1px 0 #FEF3C7;';
         } else {
           btn.style.cssText = 'background: transparent; color: var(--text-secondary);';
         }
