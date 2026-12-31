@@ -9,6 +9,7 @@
   <meta property="og:description" content="Live midnight countdown, global New Year wave, and your personal Time Capsule card." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#060913" id="meta-theme-color" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060913'/%3E%3Cpath d='M32 8l6 17 17 7-17 7-6 17-6-17-17-7 17-7z' fill='%23F5C563'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -238,6 +239,31 @@
       backdrop-filter: blur(8px);
     }
 
+    /* Royal Decree Silk Thread & Wax Seal */
+    @keyframes sealPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(245, 197, 99, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 38px rgba(245, 197, 99, 0.75); }
+    }
+    .wax-seal-btn {
+      animation: sealPulse 2.4s ease-in-out infinite;
+    }
+    .decree-breaking #decree-thread-left {
+      transform: translateX(-45px) rotate(-6deg);
+      opacity: 0;
+    }
+    .decree-breaking #decree-thread-right {
+      transform: translateX(45px) rotate(6deg);
+      opacity: 0;
+    }
+    .decree-breaking #decree-wax-seal {
+      transform: scale(1.45);
+      opacity: 0;
+    }
+    .decree-breaking #decree-card {
+      transform: scale(1.04) translateY(-16px);
+      opacity: 0;
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 9999px; }
@@ -250,6 +276,51 @@
 
   <!-- Interactive Fireworks Overlay Canvas -->
   <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+  <!-- Royal Decree Invitation Overlay (auto-shown for ?to= or ?from= links, or via Preview) -->
+  <div id="decree-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500" style="background: rgba(4, 7, 15, 0.92); backdrop-filter: blur(12px);">
+    <div id="decree-card" class="relative w-full max-w-md rounded-[28px] p-7 sm:p-9 text-center transition-all duration-700 shadow-2xl" style="background: radial-gradient(circle at 50% 25%, rgba(245,197,99,0.16) 0%, #0B1020 58%, #060913 100%); border: 2px solid rgba(245,197,99,0.45); box-shadow: 0 30px 80px rgba(0,0,0,0.8), inset 0 0 0 6px rgba(245,197,99,0.08);">
+      <!-- Corner Ornaments -->
+      <div class="absolute top-3.5 left-3.5 w-5 h-5 border-t-2 border-l-2 border-[#F5C563]/60 rounded-tl-md"></div>
+      <div class="absolute top-3.5 right-3.5 w-5 h-5 border-t-2 border-r-2 border-[#F5C563]/60 rounded-tr-md"></div>
+      <div class="absolute bottom-3.5 left-3.5 w-5 h-5 border-b-2 border-l-2 border-[#F5C563]/60 rounded-bl-md"></div>
+      <div class="absolute bottom-3.5 right-3.5 w-5 h-5 border-b-2 border-r-2 border-[#F5C563]/60 rounded-br-md"></div>
+
+      <div class="text-[10px] font-mono uppercase tracking-[0.28em] text-[#F5C563]/85 mb-2">
+        Royal New Year Decree · Anno <span class="decree-year">2027</span>
+      </div>
+
+      <h2 id="decree-title" class="font-serif text-2xl sm:text-3xl font-semibold text-[#F8FAFC] leading-snug">
+        A Celebration Awaits
+      </h2>
+
+      <p id="decree-subtitle" class="mt-2.5 font-serif italic text-sm sm:text-base text-[#CBD5E1] leading-relaxed">
+        You are cordially invited to step into the New Year.
+      </p>
+
+      <!-- Clickable Silk Thread & Gold Wax Seal -->
+      <div class="relative my-8 flex items-center justify-center cursor-pointer select-none" onclick="breakDecreeSeal()">
+        <div id="decree-thread-left" class="h-[3px] flex-1 rounded-full transition-all duration-500" style="background: linear-gradient(90deg, transparent, #991B1B, #F5C563);"></div>
+
+        <button
+          id="decree-wax-seal"
+          type="button"
+          aria-label="Click thread or wax seal to open"
+          class="wax-seal-btn mx-2 w-20 h-20 rounded-full flex flex-col items-center justify-center transition-all duration-500 cursor-pointer shrink-0"
+          style="background: radial-gradient(circle at 35% 30%, #FDE68A, #D97706 55%, #78350F 100%); border: 2px solid #FEF3C7; color: #1F1812;"
+        >
+          <span class="text-lg leading-none">✦</span>
+          <span class="font-mono text-[10px] font-bold tracking-widest mt-0.5 decree-year">2027</span>
+        </button>
+
+        <div id="decree-thread-right" class="h-[3px] flex-1 rounded-full transition-all duration-500" style="background: linear-gradient(90deg, #F5C563, #991B1B, transparent);"></div>
+      </div>
+
+      <button type="button" onclick="breakDecreeSeal()" class="text-xs font-mono uppercase tracking-[0.2em] text-[#F5C563] hover:underline cursor-pointer">
+        Click the thread or seal to open
+      </button>
+    </div>
+  </div>
 
   <!-- Floating Exit Button for Ambient TV Mode -->
   <button
@@ -422,6 +493,29 @@
           <span>✦</span>
           <span id="midnight-banner-text">It's Midnight! Happy New Year!</span>
           <span>✦</span>
+        </div>
+
+        <!-- Midnight Finale Card (replaces 00:00:00:00 at midnight) -->
+        <div id="midnight-finale-card" class="hidden py-6 sm:py-8 px-3 text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-mono uppercase tracking-[0.2em] mb-4" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong);">
+            <span>✦</span>
+            <span>Midnight Has Arrived</span>
+            <span>✦</span>
+          </div>
+          <div class="font-serif text-3xl sm:text-5xl font-semibold shimmer-accent-text mb-3">
+            Welcome to <span id="finale-year">2027</span>
+          </div>
+          <p class="text-sm sm:text-base max-w-md mx-auto mb-6" style="color: var(--text-secondary);">
+            The wait is over. Wishing you a luminous, unforgettable year ahead.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="launchFireworksShow(10)" class="min-h-[44px] px-5 py-2.5 rounded-xl t-accent-btn text-sm font-semibold cursor-pointer">
+              ✦ Firework Finale
+            </button>
+            <a href="#capsule-section" class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-xl t-card text-sm font-medium">
+              Open Time Capsule →
+            </a>
+          </div>
         </div>
 
         <div id="countdown-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
@@ -786,6 +880,15 @@
         >
           Share via WhatsApp / Apps
         </button>
+
+        <button
+          type="button"
+          onclick="closeShareModal(); showDecreeOverlay(true);"
+          class="w-full min-h-[42px] py-2 rounded-xl t-card text-xs font-medium cursor-pointer"
+          style="color: var(--text-secondary);"
+        >
+          👑 Preview Royal Decree Invitation
+        </button>
       </div>
     </div>
   </div>
@@ -940,6 +1043,8 @@
       document.title = `Happy New Year ${year} — New Year Studio`;
       document.getElementById('nav-year-badge').textContent = year;
       document.getElementById('hero-year').textContent = year;
+      document.getElementById('finale-year').textContent = year;
+      document.querySelectorAll('.decree-year').forEach((el) => (el.textContent = year));
       document.querySelectorAll('.capsule-target-year').forEach((el) => (el.textContent = year));
 
       const headline = document.getElementById('hero-headline');
@@ -994,40 +1099,64 @@
       showToast(STATE.soundEnabled ? 'Celebration audio enabled' : 'Audio muted');
     }
 
-    // Gentle Auld Lang Syne New Year melody (in C major)
+    // Gentle Auld Lang Syne melody + warm harmonic chord pads (in F major)
     const AULD_LANG_SYNE = [
-      [261.63, 0.55], [349.23, 0.85], [349.23, 0.3], [349.23, 0.55], [440.0, 0.55],
-      [392.0, 0.85], [349.23, 0.3], [392.0, 0.55], [440.0, 0.55],
-      [349.23, 0.55], [349.23, 0.3], [440.0, 0.55], [523.25, 0.55],
-      [587.33, 1.4],
-      [587.33, 0.55], [523.25, 0.85], [440.0, 0.3], [440.0, 0.55], [349.23, 0.55],
-      [392.0, 0.85], [349.23, 0.3], [392.0, 0.55], [440.0, 0.55],
-      [349.23, 0.85], [293.66, 0.3], [293.66, 0.55], [261.63, 0.55],
-      [349.23, 1.5],
+      [261.63, 0.55, [174.61, 220.0, 261.63]],
+      [349.23, 0.85, null], [349.23, 0.3, null], [349.23, 0.55, null], [440.0, 0.55, null],
+      [392.0, 0.85, [196.0, 261.63, 329.63]],
+      [349.23, 0.3, null], [392.0, 0.55, null], [440.0, 0.55, null],
+      [349.23, 0.55, [174.61, 220.0, 261.63]],
+      [349.23, 0.3, null], [440.0, 0.55, null], [523.25, 0.55, null],
+      [587.33, 1.4, [146.83, 220.0, 293.66]],
+      [587.33, 0.55, [233.08, 293.66, 349.23]],
+      [523.25, 0.85, null], [440.0, 0.3, null], [440.0, 0.55, null], [349.23, 0.55, null],
+      [392.0, 0.85, [196.0, 261.63, 329.63]],
+      [349.23, 0.3, null], [392.0, 0.55, null], [440.0, 0.55, null],
+      [349.23, 0.85, [174.61, 220.0, 261.63]],
+      [293.66, 0.3, null], [293.66, 0.55, null], [261.63, 0.55, null],
+      [349.23, 1.6, [174.61, 220.0, 261.63]],
     ];
+
+    function playChordPad(freqs, start, duration) {
+      freqs.forEach((f) => {
+        const osc = STATE.audioCtx.createOscillator();
+        const gain = STATE.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(0.016, start + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(STATE.audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.05);
+      });
+    }
 
     function scheduleMelodyPass() {
       if (!STATE.musicPlaying || !STATE.soundEnabled || !STATE.audioCtx) return;
       let offset = 0.08;
       const baseTime = STATE.audioCtx.currentTime;
 
-      AULD_LANG_SYNE.forEach(([freq, dur]) => {
+      AULD_LANG_SYNE.forEach(([freq, dur, chord]) => {
         const start = baseTime + offset;
+        if (chord) playChordPad(chord, start, 2.2);
+
         const osc = STATE.audioCtx.createOscillator();
         const gain = STATE.audioCtx.createGain();
-        osc.type = 'triangle';
+        osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
         gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.linearRampToValueAtTime(0.045, start + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.95);
+        gain.gain.linearRampToValueAtTime(0.045, start + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 1.05);
         osc.connect(gain);
         gain.connect(STATE.audioCtx.destination);
         osc.start(start);
-        osc.stop(start + dur);
+        osc.stop(start + dur + 0.06);
         offset += dur;
       });
 
-      STATE.musicTimer = setTimeout(scheduleMelodyPass, offset * 1000 + 500);
+      STATE.musicTimer = setTimeout(scheduleMelodyPass, offset * 1000 + 600);
     }
 
     function startNewYearMusic() {
@@ -1161,29 +1290,69 @@
       }
     }
 
+    function showDecreeOverlay(force = false) {
+      if (!force && !CONFIG.toName && !CONFIG.fromName) return;
+      const overlay = document.getElementById('decree-overlay');
+      const title = document.getElementById('decree-title');
+      const sub = document.getElementById('decree-subtitle');
+
+      if (CONFIG.toName && CONFIG.fromName) {
+        title.textContent = `For ${CONFIG.toName}`;
+        sub.textContent = `A Royal New Year greeting sealed by ${CONFIG.fromName}.`;
+      } else if (CONFIG.toName) {
+        title.textContent = `For ${CONFIG.toName}`;
+        sub.textContent = `A Royal New Year greeting awaits inside.`;
+      } else if (CONFIG.fromName) {
+        title.textContent = `A Wish From ${CONFIG.fromName}`;
+        sub.textContent = `You are cordially invited to celebrate ${CONFIG.targetYear}.`;
+      } else {
+        title.textContent = `Happy New Year ${CONFIG.targetYear}`;
+        sub.textContent = `Break the royal seal to enter the celebration.`;
+      }
+
+      overlay.classList.remove('hidden', 'decree-breaking');
+      overlay.style.opacity = '1';
+    }
+
+    function breakDecreeSeal() {
+      const overlay = document.getElementById('decree-overlay');
+      if (overlay.classList.contains('decree-breaking')) return;
+      overlay.classList.add('decree-breaking');
+
+      STATE.soundEnabled = true;
+      ensureAudioCtx();
+      playWelcomeChime();
+      startNewYearMusic();
+      launchFireworksShow(6);
+
+      setTimeout(() => {
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('decree-breaking');
+        }, 450);
+      }, 420);
+    }
+
     function updateHeroCountdown() {
       const now = new Date();
       const target = new Date(CONFIG.targetYear, 0, 1, 0, 0, 0, 0);
       const diffMs = STATE.previewMidnight ? 0 : target.getTime() - now.getTime();
-      const banner = document.getElementById('midnight-banner');
+      const grid = document.getElementById('countdown-grid');
+      const finale = document.getElementById('midnight-finale-card');
 
       if (diffMs <= 0) {
         document.body.classList.remove('final-ten');
-        setDigit('cd-days', '00');
-        setDigit('cd-hours', '00');
-        setDigit('cd-minutes', '00');
-        setDigit('cd-seconds', '00');
-        banner.classList.remove('hidden');
-        if (!STATE.previewMidnight) {
-          document.getElementById('midnight-banner-text').textContent = `Welcome to ${CONFIG.targetYear} — Happy New Year!`;
-        }
+        grid.classList.add('hidden');
+        finale.classList.remove('hidden');
         if (!STATE.midnightCelebrated && !STATE.previewMidnight) {
           STATE.midnightCelebrated = true;
           launchFireworksShow(10);
           playMidnightChime();
         }
       } else {
-        if (!STATE.previewMidnight) banner.classList.add('hidden');
+        grid.classList.remove('hidden');
+        finale.classList.add('hidden');
         const totalSec = Math.floor(diffMs / 1000);
         document.body.classList.toggle('final-ten', totalSec <= 10);
 
@@ -1242,12 +1411,17 @@
       const now = new Date();
       const targetYear = CONFIG.targetYear;
       const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const cityList = [...CONFIG.cities];
+      if (localTz && !cityList.some((c) => c.tz === localTz)) {
+        const cityLabel = localTz.split('/').pop().replace(/_/g, ' ');
+        cityList.unshift({ name: cityLabel, label: 'Your Local Time', tz: localTz });
+      }
 
       let liveCount = 0;
       let nextCity = null;
       let minRemSec = Infinity;
 
-      const cards = CONFIG.cities.map((city) => {
+      const cards = cityList.map((city) => {
         const parts = getZonedParts(now, city.tz);
         const isLive = parts.year >= targetYear;
         const isUserTz = city.tz === localTz;
@@ -1322,12 +1496,12 @@
 
       container.innerHTML = cards.join('');
 
-      const wavePct = (liveCount / CONFIG.cities.length) * 100;
+      const wavePct = (liveCount / cityList.length) * 100;
       document.getElementById('wave-progress-bar').style.width = `${wavePct}%`;
-      document.getElementById('wave-pct-label').textContent = `${liveCount} / ${CONFIG.cities.length} CITIES IN ${targetYear}`;
+      document.getElementById('wave-pct-label').textContent = `${liveCount} / ${cityList.length} CITIES IN ${targetYear}`;
 
       const summaryEl = document.getElementById('wave-summary-text');
-      if (liveCount === CONFIG.cities.length) {
+      if (liveCount === cityList.length) {
         summaryEl.textContent = `All tracked cities are in ${targetYear}!`;
       } else if (nextCity) {
         const h = Math.floor(nextCity.remSec / 3600);
@@ -2070,6 +2244,7 @@
       initCapsuleYearSelector();
       loadCapsuleForYear(STATE.capsuleYear);
       drawWordWheel();
+      showDecreeOverlay(false);
       initWelcomeSound();
       launchFireworksShow(3);
       updateHeroCountdown();
