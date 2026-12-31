@@ -79,3 +79,11 @@ Outputs all formatted links to `shared_links.txt` (ignored by Git via `.gitignor
 1. Push `index.html`, `og-card.jpg`, and `README.md` to your GitHub repository.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, select **Deploy from a branch** → `main` → `/ (root)` and click **Save**.
+
+---
+
+<div align="center">
+
+**Repository:** [github.com/div-dm17/new-year](https://github.com/div-dm17/new-year) · **Live Site:** [div-dm17.github.io/new-year](https://div-dm17.github.io/new-year/)
+
+</div>
