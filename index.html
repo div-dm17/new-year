@@ -71,7 +71,8 @@
       --shimmer-grad: linear-gradient(110deg, #F5C563 20%, #FFF3C4 45%, #F5C563 70%);
     }
 
-    [data-theme="almanac"] {
+    [data-theme="skyline"],
+    [data-theme="clockwork"] {
       --bg-base: #070A14;
       --bg-gradient:
         radial-gradient(ellipse 95% 45% at 50% 62%, rgba(217, 119, 6, 0.22) 0%, rgba(180, 83, 9, 0.08) 45%, transparent 72%),
@@ -109,22 +110,35 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.35s ease, color 0.35s ease;
-      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23F5C563' stroke-width='1.2' stroke-opacity='0.55' stroke-dasharray='3 2'/%3E%3Cpath d='M16 3v5M16 24v5M3 16h5M24 16h5' stroke='%23F5C563' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 11l1.6 3.4L21 16l-3.4 1.6L16 21l-1.6-3.4L11 16l3.4-1.6z' fill='%23FDE68A'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23EF4444'/%3E%3C/svg%3E") 16 16, crosshair;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-45 16 16)'%3E%3Cpolygon points='16,2 21,10 11,10' fill='%23F5C563' stroke='%23FEF3C7' stroke-width='0.8'/%3E%3Crect x='12.5' y='10' width='7' height='12' rx='1.5' fill='%23B91C1C' stroke='%23F5C563' stroke-width='1'/%3E%3Cpath d='M12.5 14h7M12.5 18h7' stroke='%23F5C563' stroke-width='1.2'/%3E%3Cpath d='M16 22v4' stroke='%23D97706' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='28' r='2.2' fill='%23FEF3C7'/%3E%3Cpath d='M12 27l2 1M20 27l-2 1M16 30v2' stroke='%23F5C563' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 5 5, crosshair;
     }
 
-    /* Brass-riveted & Ribbon styling active in Almanac mode */
-    [data-theme="almanac"] .t-panel,
-    [data-theme="almanac"] .digit-monolith {
-      box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(253, 230, 138, 0.14);
+    .almanac-ribbon, .skyline-only, .clockwork-only { display: none; }
+    [data-theme="skyline"] .almanac-ribbon,
+    [data-theme="clockwork"] .almanac-ribbon { display: inline-flex; }
+    [data-theme="skyline"] #greeting-pill,
+    [data-theme="clockwork"] #greeting-pill { display: none; }
+    [data-theme="skyline"] .skyline-only { display: block; }
+    [data-theme="clockwork"] .clockwork-only { display: block; }
+    [data-theme="clockwork"] .clockwork-flex { display: inline-flex !important; }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinSlowRev { to { transform: rotate(-360deg); } }
+    .ring-cw { animation: spinSlow 48s linear infinite; }
+    .ring-ccw { animation: spinSlowRev 36s linear infinite; }
+
+    @keyframes lanternFloat {
+      0% { transform: translateY(0) translateX(0) scale(0.85); opacity: 0; }
+      12% { opacity: 1; }
+      50% { transform: translateY(-45vh) translateX(18px) scale(1); }
+      100% { transform: translateY(-105vh) translateX(-14px) scale(0.75); opacity: 0; }
     }
-    .almanac-ribbon {
-      display: none;
-    }
-    [data-theme="almanac"] .almanac-ribbon {
-      display: inline-flex;
-    }
-    [data-theme="almanac"] #greeting-pill {
-      display: none;
+    .floating-lantern {
+      position: fixed;
+      bottom: -40px;
+      z-index: 35;
+      pointer-events: none;
+      animation: lanternFloat 11s ease-in forwards;
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -381,23 +395,31 @@
 
       <!-- Compact Mobile-Friendly Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Two-Button Theme Switcher: Simple & Almanac -->
+        <!-- Three-Button Theme Switcher: Simple, Skyline, Clockwork -->
         <div class="inline-flex items-center p-0.5 rounded-xl t-card" role="group" aria-label="Theme Switcher">
           <button
             id="btn-theme-simple"
             type="button"
             onclick="applySiteTheme('simple', true)"
-            class="h-8 px-2.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium transition cursor-pointer"
+            class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-medium transition cursor-pointer"
           >
             Simple
           </button>
           <button
-            id="btn-theme-almanac"
+            id="btn-theme-skyline"
             type="button"
-            onclick="applySiteTheme('almanac', true)"
-            class="h-8 px-2.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-medium transition cursor-pointer"
+            onclick="applySiteTheme('skyline', true)"
+            class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-medium transition cursor-pointer"
           >
-            Almanac
+            Skyline
+          </button>
+          <button
+            id="btn-theme-clockwork"
+            type="button"
+            onclick="applySiteTheme('clockwork', true)"
+            class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-medium transition cursor-pointer"
+          >
+            Clockwork
           </button>
         </div>
 
@@ -484,7 +506,22 @@
     <!-- ===================================================================== -->
     <!-- ACT I: HERO PERSONALIZED GREETING & COUNTDOWN                         -->
     <!-- ===================================================================== -->
-    <section id="hero-section" class="pt-6 sm:pt-10 pb-12 text-center">
+    <section id="hero-section" class="relative pt-6 sm:pt-10 pb-12 text-center">
+      <!-- DESIGN 2: Rotating Astronomical Clockwork Rings (Clockwork theme only) -->
+      <div class="clockwork-only pointer-events-none absolute inset-x-0 top-6 flex justify-center -z-10 overflow-hidden opacity-40">
+        <svg class="w-[460px] h-[460px] sm:w-[620px] sm:h-[620px]" viewBox="0 0 400 400">
+          <g class="ring-cw" style="transform-origin: 200px 200px;">
+            <circle cx="200" cy="200" r="185" fill="none" stroke="#F5C563" stroke-width="0.9" stroke-dasharray="6 6"/>
+            <circle cx="200" cy="15" r="3" fill="#FDE68A"/>
+            <circle cx="200" cy="385" r="3" fill="#FDE68A"/>
+          </g>
+          <g class="ring-ccw" style="transform-origin: 200px 200px;">
+            <circle cx="200" cy="200" r="145" fill="none" stroke="#D97706" stroke-width="1" stroke-dasharray="14 8"/>
+            <circle cx="55" cy="200" r="2.5" fill="#F5C563"/>
+            <circle cx="345" cy="200" r="2.5" fill="#F5C563"/>
+          </g>
+        </svg>
+      </div>
       <!-- Celebratory Crest & Pill -->
       <div class="flex flex-col items-center gap-3 mb-5">
         <div class="w-11 h-11 rounded-2xl t-card flex items-center justify-center shadow-lg" style="border-color: var(--border-strong); box-shadow: 0 0 30px -8px rgba(245,197,99,0.4);">
@@ -619,6 +656,85 @@
           <span id="music-hero-icon">🎵</span>
           <span id="music-hero-label">Play New Year Music</span>
         </button>
+
+        <!-- Clockwork Theme: Pop Champagne Button -->
+        <button
+          type="button"
+          onclick="popChampagne()"
+          class="clockwork-flex hidden items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold active:scale-[0.98] transition cursor-pointer"
+          style="background: linear-gradient(180deg, #E5B95C 0%, #B45309 100%); color: #140D05; box-shadow: 0 4px 18px rgba(217,119,6,0.35);"
+        >
+          <span>🍾</span>
+          <span>Pop Champagne</span>
+        </button>
+      </div>
+
+      <!-- DESIGN 1 (Skyline Theme): Release a 2027 Wish Lantern + Glowing Skyline -->
+      <div class="skyline-only mt-8 max-w-xl mx-auto">
+        <div class="t-panel rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input
+            id="lantern-wish-input"
+            type="text"
+            maxlength="48"
+            placeholder="Write a 2027 wish to release into the sky..."
+            class="flex-1 px-4 py-2.5 rounded-xl t-input text-sm"
+          />
+          <button
+            type="button"
+            onclick="releaseWishLantern()"
+            class="min-h-[42px] px-4 py-2.5 rounded-xl t-accent-btn text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
+          >
+            🏮 Release Lantern
+          </button>
+        </div>
+
+        <!-- Glowing City Skyline & Water Reflection -->
+        <div class="mt-6 w-full overflow-hidden rounded-2xl opacity-90 pointer-events-none select-none">
+          <svg class="w-full h-24 sm:h-28" viewBox="0 0 800 110" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="skyGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.22)"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="82" fill="url(#skyGlow)"/>
+            <!-- Buildings silhouette -->
+            <path d="M0,82 L0,52 L28,52 L28,36 L54,36 L54,60 L78,60 L78,24 L112,24 L112,55 L140,55 L140,42 L175,42 L175,18 L205,18 L205,48 L240,48 L240,30 L276,30 L276,58 L315,58 L315,22 L352,22 L352,44 L388,44 L388,12 L422,12 L422,46 L460,46 L460,28 L496,28 L496,56 L535,56 L535,20 L570,20 L570,48 L608,48 L608,34 L645,34 L645,58 L685,58 L685,26 L722,26 L722,50 L762,50 L762,38 L800,38 L800,82 Z" fill="#090D1A"/>
+            <!-- Lit Golden Windows -->
+            <g fill="#FDE68A" opacity="0.85">
+              <rect x="88" y="34" width="4" height="4"/><rect x="98" y="42" width="4" height="4"/>
+              <rect x="184" y="28" width="4" height="5"/><rect x="193" y="38" width="4" height="5"/>
+              <rect x="250" y="38" width="4" height="4"/><rect x="325" y="32" width="4" height="5"/>
+              <rect x="398" y="22" width="5" height="5"/><rect x="408" y="34" width="5" height="5"/>
+              <rect x="470" y="38" width="4" height="4"/><rect x="546" y="30" width="4" height="5"/>
+              <rect x="695" y="36" width="4" height="5"/>
+            </g>
+            <!-- Shimmering Water Horizon -->
+            <rect y="82" width="800" height="28" fill="#050812"/>
+            <line x1="0" y1="82" x2="800" y2="82" stroke="rgba(245,197,99,0.45)" stroke-width="1"/>
+            <g stroke="rgba(253,230,138,0.35)" stroke-width="1.2">
+              <line x1="175" y1="90" x2="215" y2="90"/><line x1="380" y1="94" x2="430" y2="94"/>
+              <line x1="530" y1="89" x2="575" y2="89"/><line x1="255" y1="98" x2="290" y2="98"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- DESIGN 2 (Clockwork Theme): Gold Foil Scratch-Off 2027 Fortune -->
+      <div class="clockwork-only mt-8 max-w-md mx-auto">
+        <div class="t-panel rounded-2xl p-4 sm:p-5 text-center">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider mb-2.5" style="color: var(--accent);">
+            <span>✦ 2027 Fortune Scratch Card</span>
+            <button type="button" onclick="initScratchCard()" class="hover:underline cursor-pointer" style="color: var(--text-muted);">New Card</button>
+          </div>
+          <div class="relative w-full h-28 rounded-xl overflow-hidden select-none border" style="border-color: var(--border-strong); background: radial-gradient(circle at 50% 50%, rgba(245,197,99,0.16), #0B1020);">
+            <div id="scratch-fortune-text" class="absolute inset-0 flex items-center justify-center px-5 font-serif italic text-base sm:text-lg text-[#FDE68A]">
+              “A bold leap early this year will open doors you didn't know existed.”
+            </div>
+            <canvas id="scratch-foil-canvas" width="440" height="120" class="absolute inset-0 w-full h-full cursor-pointer touch-none"></canvas>
+          </div>
+          <p class="mt-2 text-[11px]" style="color: var(--text-muted);">Rub the gold foil to reveal your 2027 fortune.</p>
+        </div>
       </div>
 
       <p class="tv-hide mt-3 text-[11px]" style="color: var(--text-muted);">
@@ -995,7 +1111,7 @@
         { name: 'New York', label: 'United States', tz: 'America/New_York' },
       ],
       storageKey: 'new_year_studio_archive_v4',
-      themeKey: 'new_year_studio_theme_v3',
+      themeKey: 'new_year_studio_theme_v4',
       cardThemes: {
         ivory: {
           css: 'radial-gradient(circle at 50% 20%, rgba(245,158,11,0.22) 0%, #FAF3E3 58%, #EFE2C8 100%)',
@@ -1045,7 +1161,7 @@
     };
 
     const STATE = {
-      siteTheme: 'almanac',
+      siteTheme: 'skyline',
       selectedWord: CONFIG.words[0],
       capsuleYear: CONFIG.targetYear,
       cardTheme: 'obsidian',
@@ -1076,24 +1192,26 @@
     }
 
     /* -------------------------------------------------------------------------- */
-    /*  2. SITE THEME (SIMPLE vs ALMANAC)                                         */
+    /*  2. SITE THEME (SIMPLE / SKYLINE / CLOCKWORK)                              */
     /* -------------------------------------------------------------------------- */
     function applySiteTheme(theme, notify = false) {
-      STATE.siteTheme = theme === 'simple' ? 'simple' : 'almanac';
+      const valid = ['simple', 'skyline', 'clockwork'];
+      STATE.siteTheme = valid.includes(theme) ? theme : 'skyline';
       document.documentElement.setAttribute('data-theme', STATE.siteTheme);
       document.getElementById('meta-theme-color').setAttribute('content', '#060913');
 
-      const simpleBtn = document.getElementById('btn-theme-simple');
-      const almanacBtn = document.getElementById('btn-theme-almanac');
-      if (simpleBtn && almanacBtn) {
-        if (STATE.siteTheme === 'simple') {
-          simpleBtn.style.cssText = 'background: var(--accent); color: var(--accent-contrast); font-weight: 600;';
-          almanacBtn.style.cssText = 'background: transparent; color: var(--text-secondary);';
+      const labels = { simple: 'Simple', skyline: 'Skyline', clockwork: 'Clockwork' };
+      valid.forEach((key) => {
+        const btn = document.getElementById(`btn-theme-${key}`);
+        if (!btn) return;
+        if (key === STATE.siteTheme) {
+          btn.style.cssText = key === 'simple'
+            ? 'background: var(--accent); color: var(--accent-contrast); font-weight: 600;'
+            : 'background: linear-gradient(180deg, #E5B95C 0%, #B45309 100%); color: #140D05; font-weight: 600; box-shadow: inset 0 1px 0 #FEF3C7;';
         } else {
-          almanacBtn.style.cssText = 'background: linear-gradient(180deg, #E5B95C 0%, #B45309 100%); color: #140D05; font-weight: 600; box-shadow: inset 0 1px 0 #FEF3C7;';
-          simpleBtn.style.cssText = 'background: transparent; color: var(--text-secondary);';
+          btn.style.cssText = 'background: transparent; color: var(--text-secondary);';
         }
-      }
+      });
 
       const lights = document.getElementById('string-lights');
       if (lights) lights.classList.add('hidden');
@@ -1101,17 +1219,106 @@
         localStorage.setItem(CONFIG.themeKey, STATE.siteTheme);
       } catch (e) {}
       if (typeof drawWordWheel === 'function') drawWordWheel();
-      if (notify) {
-        showToast(STATE.siteTheme === 'almanac' ? 'Almanac theme active' : 'Simple theme active');
-      }
+      if (STATE.siteTheme === 'clockwork' && typeof initScratchCard === 'function') initScratchCard();
+      if (notify) showToast(`${labels[STATE.siteTheme]} theme active`);
     }
 
     function initSiteTheme() {
-      let saved = 'almanac';
+      let saved = 'skyline';
       try {
-        saved = localStorage.getItem(CONFIG.themeKey) || 'almanac';
+        saved = localStorage.getItem(CONFIG.themeKey) || 'skyline';
       } catch (e) {}
       applySiteTheme(saved, false);
+    }
+
+    /* Skyline Lanterns + Clockwork Champagne & Scratch-Off */
+    function releaseWishLantern() {
+      const input = document.getElementById('lantern-wish-input');
+      const wish = (input && input.value.trim()) || `Happy ${CONFIG.targetYear}!`;
+      if (input) input.value = '';
+
+      const el = document.createElement('div');
+      el.className = 'floating-lantern flex flex-col items-center';
+      el.style.left = `${12 + Math.random() * 76}%`;
+      el.innerHTML = `
+        <div class="px-2.5 py-1 rounded-full text-[10px] font-medium mb-1 whitespace-nowrap shadow-md" style="background: rgba(15, 18, 30, 0.85); border: 1px solid rgba(245,197,99,0.5); color: #FDE68A;">
+          ${escapeHtml(wish)}
+        </div>
+        <div class="w-7 h-9 rounded-t-xl rounded-b-md flex items-end justify-center pb-1" style="background: radial-gradient(circle at 50% 60%, #FEF3C7, #F59E0B 65%, #92400E 100%); box-shadow: 0 0 26px rgba(245,158,11,0.75);">
+          <div class="w-2 h-2 rounded-full bg-white/90"></div>
+        </div>
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 11200);
+      showToast('Wish lantern released into the sky!');
+    }
+
+    function popChampagne() {
+      ensureAudioCtx();
+      if (STATE.soundEnabled && STATE.audioCtx) {
+        const now = STATE.audioCtx.currentTime;
+        const osc = STATE.audioCtx.createOscillator();
+        const gain = STATE.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(STATE.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+      launchFireworksShow(8);
+      showToast(`Cheers to ${CONFIG.targetYear}! 🍾`);
+    }
+
+    const FORTUNES = [
+      'A bold leap early this year will open doors you never expected.',
+      'Your quiet consistency will turn into your biggest breakthrough.',
+      'Expect an unforgettable journey and a friendship that lasts.',
+      'Clarity, abundance, and calm energy will define your year.',
+      'Something you start in January will make you proud by December.',
+    ];
+
+    function initScratchCard() {
+      const canvas = document.getElementById('scratch-foil-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const fortuneEl = document.getElementById('scratch-fortune-text');
+      if (fortuneEl) {
+        fortuneEl.textContent = `“${FORTUNES[Math.floor(Math.random() * FORTUNES.length)]}”`;
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#B45309');
+      grad.addColorStop(0.5, '#F5C563');
+      grad.addColorStop(1, '#92400E');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#1F1812';
+      ctx.font = '600 16px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('✦  SCRATCH TO REVEAL 2027 FORTUNE  ✦', canvas.width / 2, canvas.height / 2 + 6);
+
+      if (canvas.dataset.bound) return;
+      canvas.dataset.bound = '1';
+      let scratching = false;
+
+      const scratchAt = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((clientY - rect.top) / rect.height) * canvas.height;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      canvas.addEventListener('pointerdown', (e) => { scratching = true; scratchAt(e.clientX, e.clientY); });
+      window.addEventListener('pointerup', () => { scratching = false; });
+      canvas.addEventListener('pointermove', (e) => { if (scratching) scratchAt(e.clientX, e.clientY); });
     }
 
     function initPersonalization() {
