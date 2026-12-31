@@ -307,19 +307,54 @@
       align-items: center;
       gap: 18px;
     }
+    button, a { touch-action: manipulation; }
+
     .greeting-book {
       position: relative;
-      width: min(340px, 86vw);
-      height: 450px;
+      width: min(340px, 84vw);
+      height: min(450px, 68dvh);
       transform-style: preserve-3d;
-      transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
+      transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.6s ease, height 0.6s ease;
       cursor: pointer;
     }
     @media (min-width: 720px) {
       .greeting-book.open { transform: translateX(50%); }
     }
     @media (max-width: 719px) {
-      .greeting-book.open { transform: translateX(0) scale(0.92); }
+      .greeting-book.open {
+        width: min(172px, 44vw);
+        height: min(330px, 60dvh);
+        transform: translateX(50%);
+      }
+      .greeting-book.open .book-page {
+        padding: 22px 12px;
+      }
+      .greeting-book.open .book-inside-left {
+        padding: 16px 10px;
+      }
+      .greeting-book.open .led-ring {
+        transform: scale(0.62);
+        margin-bottom: -24px;
+        margin-top: -20px;
+      }
+      .greeting-book.open #bookMsgTo {
+        font-size: 1.25rem;
+        margin-bottom: 6px;
+      }
+      .greeting-book.open #bookMsgText {
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+      .greeting-book.open #bookMsgFrom {
+        font-size: 1.15rem;
+      }
+      .greeting-book.open .mini-lantern {
+        right: 10px;
+        transform: scale(0.75);
+      }
+      .greeting-book.open .book-inside-left p {
+        font-size: 0.82rem !important;
+      }
     }
     .book-page {
       position: absolute;
@@ -497,7 +532,7 @@
   <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
 
   <!-- 3D Folding 2-Page Lunar New Year Musical Greeting Card Overlay (auto-shown for ?to= or ?from= links, or via Preview) -->
-  <div id="decree-overlay" class="book-lunar hidden fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-500 overflow-hidden" style="background: radial-gradient(circle at 50% 30%, rgba(58, 11, 16, 0.96) 0%, rgba(28, 5, 8, 0.98) 75%); backdrop-filter: blur(12px);">
+  <div id="decree-overlay" class="book-lunar hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 transition-opacity duration-500 overflow-y-auto overflow-x-hidden" style="min-height: 100dvh; background: radial-gradient(circle at 50% 30%, rgba(58, 11, 16, 0.96) 0%, rgba(28, 5, 8, 0.98) 75%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
     <div id="bookSkyLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
     <div class="book-stage relative z-10">
 
@@ -582,7 +617,7 @@
             <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
           </svg>
         </div>
-        <span class="font-serif text-sm sm:text-lg font-semibold tracking-tight truncate">
+        <span class="font-serif text-xs sm:text-lg font-semibold tracking-tight truncate max-w-[95px] sm:max-w-none">
           New Year Studio
         </span>
         <span id="nav-year-badge" class="hidden xs:inline-flex font-mono text-[11px] font-medium px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong);">
