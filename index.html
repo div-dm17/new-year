@@ -792,6 +792,9 @@
             <button type="button" onclick="launchFireworksShow(10)" class="min-h-[44px] px-5 py-2.5 rounded-xl t-accent-btn text-sm font-semibold cursor-pointer">
               ✦ Firework Finale
             </button>
+            <button type="button" onclick="showDecreeOverlay(true)" class="min-h-[44px] px-5 py-2.5 rounded-xl t-card text-sm font-medium cursor-pointer" style="border-color: var(--border-strong); color: var(--accent);">
+              💌 Open Greeting Card
+            </button>
             <a href="#capsule-section" class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-xl t-card text-sm font-medium">
               Open Time Capsule →
             </a>
@@ -1468,7 +1471,12 @@
       `;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 11200);
-      showToast('Wish lantern released into the sky!');
+      let count = 1;
+      try {
+        count = (parseInt(localStorage.getItem('new_year_studio_lanterns_v1') || '0', 10) || 0) + 1;
+        localStorage.setItem('new_year_studio_lanterns_v1', String(count));
+      } catch (e) {}
+      showToast(`Lantern #${count} released into the sky!`);
     }
 
     function popChampagne() {
@@ -2070,17 +2078,24 @@
         let statusHtml = '';
         let subInfo = '';
 
+        const cityNowAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+        const cityTargetAsUtc = Date.UTC(targetYear, 0, 1, 0, 0, 0);
+
         if (isLive) {
+          const elSec = Math.max(0, Math.floor((cityNowAsUtc - cityTargetAsUtc) / 1000));
+          const ed = Math.floor(elSec / 86400);
+          const eh = Math.floor((elSec % 86400) / 3600);
+          const em = Math.floor((elSec % 3600) / 60);
+          const elapsedStr = ed > 0 ? `+${ed}d ${eh}h` : `+${String(eh).padStart(2, '0')}h ${String(em).padStart(2, '0')}m`;
+
           statusHtml = `
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold" style="background: var(--emerald-bg); color: var(--emerald-live); border: 1px solid var(--emerald-live);">
               <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--emerald-live);"></span>
               IN ${targetYear}
             </span>
           `;
-          subInfo = `Celebrating ${targetYear}`;
+          subInfo = `${elapsedStr} in ${targetYear}`;
         } else {
-          const cityNowAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
-          const cityTargetAsUtc = Date.UTC(targetYear, 0, 1, 0, 0, 0);
           const remSec = Math.max(0, Math.floor((cityTargetAsUtc - cityNowAsUtc) / 1000));
 
           if (remSec < minRemSec) {
