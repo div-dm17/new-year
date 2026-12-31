@@ -529,16 +529,64 @@
             </div>
           </div>
 
-          <!-- Guiding Word Pills -->
+          <!-- Interactive Spinning Word Wheel + Quick Pills -->
           <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-3">
               <label class="block text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">
-                Word of the Year
+                Word of the Year Wheel
               </label>
-              <button type="button" onclick="spinGuidingWord()" class="text-xs font-medium hover:underline cursor-pointer" style="color: var(--accent);">
-                ↻ Spin Random
+              <button type="button" id="spin-wheel-top-btn" onclick="spinWordWheel()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent);">
+                🎡 Spin the Wheel
               </button>
             </div>
+
+            <!-- Gambling / Prize Wheel -->
+            <div class="t-card rounded-2xl p-4 sm:p-5 mb-3 flex flex-col sm:flex-row items-center gap-5">
+              <div class="relative w-[220px] h-[220px] sm:w-[240px] sm:h-[240px] shrink-0 select-none">
+                <!-- Top Pointer Flapper -->
+                <div id="wheel-pointer" class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 transition-transform duration-75" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));">
+                  <svg width="26" height="30" viewBox="0 0 26 30">
+                    <path d="M13 30 L2 6 Q13 0 24 6 Z" fill="#D97706" stroke="#FEF3C7" stroke-width="2"/>
+                  </svg>
+                </div>
+
+                <!-- High-DPI Wheel Canvas -->
+                <canvas id="word-wheel-canvas" width="480" height="480" class="w-full h-full rounded-full shadow-lg"></canvas>
+
+                <!-- Center SPIN Hub Button -->
+                <button
+                  type="button"
+                  id="wheel-spin-btn"
+                  onclick="spinWordWheel()"
+                  class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full font-mono text-xs font-bold tracking-wider uppercase shadow-xl active:scale-95 transition cursor-pointer flex items-center justify-center z-10"
+                  style="background: var(--accent); color: var(--accent-contrast); border: 3px solid #FEF3C7;"
+                >
+                  SPIN
+                </button>
+              </div>
+
+              <div class="flex-1 text-center sm:text-left space-y-2.5">
+                <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted);">
+                  Selected Word
+                </div>
+                <div id="wheel-result-word" class="font-serif text-3xl font-semibold" style="color: var(--accent);">
+                  Focus
+                </div>
+                <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                  Spin the wheel to let fate pick your guiding theme for <span class="capsule-target-year font-medium">2027</span>, or tap a pill below.
+                </p>
+                <button
+                  type="button"
+                  id="wheel-spin-cta"
+                  onclick="spinWordWheel()"
+                  class="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold t-accent-btn hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                >
+                  <span>🎡</span>
+                  <span>Spin for Your Word</span>
+                </button>
+              </div>
+            </div>
+
             <div id="word-pills" class="flex flex-wrap gap-2"></div>
           </div>
 
@@ -787,6 +835,8 @@
       soundEnabled: false,
       audioCtx: null,
       lastSec: null,
+      wheelRotation: 0,
+      wheelSpinning: false,
       rockets: [],
       particles: [],
       animatingFireworks: false,
@@ -814,6 +864,7 @@
 
     function toggleSiteTheme() {
       applySiteTheme(STATE.siteTheme === 'light' ? 'dark' : 'light');
+      drawWordWheel();
       showToast(STATE.siteTheme === 'light' ? 'Warm Bulb theme active' : 'Midnight theme active');
     }
 
@@ -1287,13 +1338,146 @@
     function selectWord(word) {
       document.getElementById('custom-word-input').value = '';
       STATE.selectedWord = word;
+      const resultEl = document.getElementById('wheel-result-word');
+      if (resultEl) resultEl.textContent = word;
       renderWordPills();
       saveAndUpdateCapsule();
     }
 
-    function spinGuidingWord() {
-      const others = CONFIG.words.filter((w) => w !== STATE.selectedWord);
-      selectWord(others[Math.floor(Math.random() * others.length)]);
+    function playWheelTick() {
+      if (!STATE.soundEnabled || !STATE.audioCtx) return;
+      const now = STATE.audioCtx.currentTime;
+      const osc = STATE.audioCtx.createOscillator();
+      const gain = STATE.audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(640, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+      osc.connect(gain);
+      gain.connect(STATE.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    }
+
+    function drawWordWheel() {
+      const canvas = document.getElementById('word-wheel-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+      const radius = W / 2 - 12;
+      const words = CONFIG.words;
+      const sliceAngle = (Math.PI * 2) / words.length;
+      const isLight = STATE.siteTheme === 'light';
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Outer brass/gold rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
+      ctx.fillStyle = isLight ? '#B45309' : '#F5C563';
+      ctx.fill();
+
+      const sliceColors = isLight
+        ? ['#FFF8EB', '#FDE68A', '#F59E0B', '#FEF3C7', '#D97706']
+        : ['#1E293B', '#334155', '#B45309', '#0F172A', '#D97706'];
+
+      words.forEach((word, i) => {
+        const start = STATE.wheelRotation + i * sliceAngle;
+        const end = start + sliceAngle;
+        const bg = sliceColors[i % sliceColors.length];
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.strokeStyle = isLight ? 'rgba(146, 64, 14, 0.35)' : 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Word label along slice
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const darkBg = bg === '#1E293B' || bg === '#334155' || bg === '#0F172A' || bg === '#D97706' || bg === '#B45309';
+        ctx.fillStyle = darkBg ? '#FFFDF8' : '#1F1812';
+        ctx.font = '600 20px "Inter", sans-serif';
+        ctx.fillText(word, radius - 26, 0);
+        ctx.restore();
+      });
+
+      // Decorative rim pins
+      for (let i = 0; i < words.length; i++) {
+        const ang = STATE.wheelRotation + i * sliceAngle;
+        const px = cx + Math.cos(ang) * (radius + 2);
+        const py = cy + Math.sin(ang) * (radius + 2);
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#FEF3C7';
+        ctx.fill();
+      }
+    }
+
+    function spinWordWheel() {
+      if (STATE.wheelSpinning) return;
+      STATE.wheelSpinning = true;
+      if (STATE.soundEnabled) ensureAudioCtx();
+
+      const words = CONFIG.words;
+      const sliceAngle = (Math.PI * 2) / words.length;
+      const startRot = STATE.wheelRotation;
+      const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+      const randomOffset = Math.random() * Math.PI * 2;
+      const targetRot = startRot + extraSpins + randomOffset;
+      const duration = 3800;
+      const startTime = performance.now();
+      let lastSliceIdx = -1;
+
+      const pointer = document.getElementById('wheel-pointer');
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Smooth easeOutQuart deceleration
+        const eased = 1 - Math.pow(1 - t, 4);
+        STATE.wheelRotation = startRot + (targetRot - startRot) * eased;
+        drawWordWheel();
+
+        // Compute which slice is currently under top pointer (-PI/2)
+        const rel = ((-Math.PI / 2 - STATE.wheelRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const currentSlice = Math.floor(rel / sliceAngle) % words.length;
+        if (currentSlice !== lastSliceIdx) {
+          lastSliceIdx = currentSlice;
+          playWheelTick();
+          if (pointer) {
+            pointer.style.transform = 'translateX(-50%) rotate(-14deg)';
+            setTimeout(() => {
+              pointer.style.transform = 'translateX(-50%) rotate(0deg)';
+            }, 55);
+          }
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          STATE.wheelSpinning = false;
+          STATE.wheelRotation = STATE.wheelRotation % (Math.PI * 2);
+          const finalRel = ((-Math.PI / 2 - STATE.wheelRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          const winIdx = Math.floor(finalRel / sliceAngle) % words.length;
+          const winningWord = words[winIdx];
+          selectWord(winningWord);
+          launchFireworksShow(3);
+          showToast(`Wheel landed on "${winningWord}"!`);
+        }
+      }
+
+      requestAnimationFrame(frame);
     }
 
     function setCardTheme(themeKey, shouldSave = true) {
@@ -1358,6 +1542,9 @@
       document.getElementById('preview-name').textContent = name;
       document.getElementById('preview-word').textContent = activeWord;
       document.getElementById('preview-year').textContent = STATE.capsuleYear;
+
+      const resultEl = document.getElementById('wheel-result-word');
+      if (resultEl) resultEl.textContent = activeWord;
 
       const hlEl = document.getElementById('preview-highlight');
       if (highlight) {
@@ -1712,6 +1899,7 @@
       initPersonalization();
       initCapsuleYearSelector();
       loadCapsuleForYear(STATE.capsuleYear);
+      drawWordWheel();
       updateHeroCountdown();
       renderRadarGrid();
       setInterval(() => {
