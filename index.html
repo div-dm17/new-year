@@ -71,32 +71,58 @@
       --shimmer-grad: linear-gradient(110deg, #F5C563 20%, #FFF3C4 45%, #F5C563 70%);
     }
 
-    [data-theme="skyline"],
-    [data-theme="clockwork"] {
-      --bg-base: #070A14;
+    [data-theme="skyline"] {
+      --bg-base: #040815;
       --bg-gradient:
-        radial-gradient(ellipse 95% 45% at 50% 62%, rgba(217, 119, 6, 0.22) 0%, rgba(180, 83, 9, 0.08) 45%, transparent 72%),
-        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(245, 197, 99, 0.14) 0%, transparent 65%),
-        linear-gradient(180deg, #050811 0%, #0D1326 52%, #130F0B 100%);
-      --header-bg: rgba(7, 10, 20, 0.85);
-      --panel-bg: linear-gradient(180deg, rgba(22, 19, 15, 0.88) 0%, rgba(12, 14, 24, 0.92) 100%);
-      --card-bg: linear-gradient(180deg, rgba(30, 25, 19, 0.72) 0%, rgba(15, 18, 30, 0.78) 100%);
-      --card-hover-bg: linear-gradient(180deg, rgba(42, 34, 24, 0.86) 0%, rgba(20, 24, 38, 0.88) 100%);
-      --monolith-bg: linear-gradient(180deg, rgba(28, 24, 18, 0.92) 0%, rgba(12, 15, 26, 0.95) 100%);
-      --monolith-accent-bg: linear-gradient(180deg, rgba(217, 119, 6, 0.28) 0%, rgba(120, 53, 15, 0.18) 100%);
-      --border-subtle: rgba(217, 165, 86, 0.24);
-      --border-strong: rgba(245, 197, 99, 0.55);
+        radial-gradient(ellipse 100% 45% at 50% 88%, rgba(245, 158, 11, 0.28) 0%, rgba(180, 83, 9, 0.12) 45%, transparent 72%),
+        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #030712 0%, #0A1833 56%, #1E140A 100%);
+      --header-bg: rgba(4, 8, 21, 0.84);
+      --panel-bg: linear-gradient(180deg, rgba(13, 24, 48, 0.78) 0%, rgba(7, 13, 28, 0.88) 100%);
+      --card-bg: linear-gradient(180deg, rgba(17, 30, 58, 0.68) 0%, rgba(10, 18, 36, 0.78) 100%);
+      --card-hover-bg: linear-gradient(180deg, rgba(24, 42, 78, 0.84) 0%, rgba(14, 24, 46, 0.88) 100%);
+      --monolith-bg: linear-gradient(180deg, rgba(18, 32, 62, 0.88) 0%, rgba(8, 14, 30, 0.94) 100%);
+      --monolith-accent-bg: linear-gradient(180deg, rgba(245, 158, 11, 0.26) 0%, rgba(120, 53, 15, 0.18) 100%);
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --border-strong: rgba(245, 197, 99, 0.52);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #F5C563;
+      --accent-bright: #FDE68A;
+      --accent-contrast: #090D1A;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --emerald-live: #10B981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --input-bg: rgba(8, 14, 28, 0.72);
+      --shadow-panel: 0 24px 60px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      --shimmer-grad: linear-gradient(110deg, #F5C563 15%, #FFFBEB 48%, #F59E0B 78%);
+    }
+
+    [data-theme="clockwork"] {
+      --bg-base: #0A0704;
+      --bg-gradient:
+        radial-gradient(ellipse 85% 50% at 50% 35%, rgba(217, 119, 6, 0.18) 0%, rgba(146, 64, 14, 0.08) 48%, transparent 75%),
+        linear-gradient(180deg, #090604 0%, #171008 55%, #070503 100%);
+      --header-bg: rgba(10, 7, 4, 0.86);
+      --panel-bg: linear-gradient(180deg, rgba(30, 22, 14, 0.9) 0%, rgba(15, 11, 7, 0.94) 100%);
+      --card-bg: linear-gradient(180deg, rgba(36, 26, 16, 0.76) 0%, rgba(18, 13, 8, 0.82) 100%);
+      --card-hover-bg: linear-gradient(180deg, rgba(48, 35, 21, 0.88) 0%, rgba(24, 17, 10, 0.9) 100%);
+      --monolith-bg: linear-gradient(180deg, rgba(34, 25, 15, 0.94) 0%, rgba(16, 12, 7, 0.96) 100%);
+      --monolith-accent-bg: linear-gradient(180deg, rgba(217, 119, 6, 0.32) 0%, rgba(120, 53, 15, 0.2) 100%);
+      --border-subtle: rgba(217, 165, 86, 0.26);
+      --border-strong: rgba(245, 197, 99, 0.62);
       --text-primary: #FAF3E3;
-      --text-secondary: #C8B89A;
-      --text-muted: #8C7B62;
+      --text-secondary: #D6C3A5;
+      --text-muted: #9C8869;
       --accent: #F5C563;
       --accent-bright: #FDE68A;
       --accent-contrast: #120D06;
-      --accent-soft: rgba(217, 119, 6, 0.18);
+      --accent-soft: rgba(217, 119, 6, 0.2);
       --emerald-live: #10B981;
       --emerald-bg: rgba(16, 185, 129, 0.14);
-      --input-bg: rgba(15, 13, 10, 0.7);
-      --shadow-panel: 0 24px 60px -20px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(245, 197, 99, 0.16);
+      --input-bg: rgba(15, 11, 7, 0.75);
+      --shadow-panel: 0 24px 60px -20px rgba(0, 0, 0, 0.88), inset 0 0 0 1px rgba(245, 197, 99, 0.2);
       --shimmer-grad: linear-gradient(110deg, #D97706 15%, #FDE68A 48%, #F59E0B 78%);
     }
 
@@ -113,13 +139,13 @@
       cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-45 16 16)'%3E%3Cpolygon points='16,2 21,10 11,10' fill='%23F5C563' stroke='%23FEF3C7' stroke-width='0.8'/%3E%3Crect x='12.5' y='10' width='7' height='12' rx='1.5' fill='%23B91C1C' stroke='%23F5C563' stroke-width='1'/%3E%3Cpath d='M12.5 14h7M12.5 18h7' stroke='%23F5C563' stroke-width='1.2'/%3E%3Cpath d='M16 22v4' stroke='%23D97706' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='28' r='2.2' fill='%23FEF3C7'/%3E%3Cpath d='M12 27l2 1M20 27l-2 1M16 30v2' stroke='%23F5C563' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 5 5, crosshair;
     }
 
-    .almanac-ribbon, .skyline-only, .clockwork-only { display: none; }
+    .almanac-ribbon, .skyline-only, .clockwork-only, .clockwork-flex { display: none !important; }
     [data-theme="skyline"] .almanac-ribbon,
-    [data-theme="clockwork"] .almanac-ribbon { display: inline-flex; }
+    [data-theme="clockwork"] .almanac-ribbon { display: inline-flex !important; }
     [data-theme="skyline"] #greeting-pill,
-    [data-theme="clockwork"] #greeting-pill { display: none; }
-    [data-theme="skyline"] .skyline-only { display: block; }
-    [data-theme="clockwork"] .clockwork-only { display: block; }
+    [data-theme="clockwork"] #greeting-pill { display: none !important; }
+    [data-theme="skyline"] .skyline-only { display: block !important; }
+    [data-theme="clockwork"] .clockwork-only { display: block !important; }
     [data-theme="clockwork"] .clockwork-flex { display: inline-flex !important; }
 
     @keyframes spinSlow { to { transform: rotate(360deg); } }
@@ -508,8 +534,8 @@
     <!-- ===================================================================== -->
     <section id="hero-section" class="relative pt-6 sm:pt-10 pb-12 text-center">
       <!-- DESIGN 2: Rotating Astronomical Clockwork Rings (Clockwork theme only) -->
-      <div class="clockwork-only pointer-events-none absolute inset-x-0 top-6 flex justify-center -z-10 overflow-hidden opacity-40">
-        <svg class="w-[460px] h-[460px] sm:w-[620px] sm:h-[620px]" viewBox="0 0 400 400">
+      <div class="clockwork-only pointer-events-none absolute inset-x-0 top-4 -z-10 overflow-hidden opacity-45 text-center">
+        <svg class="inline-block w-[440px] h-[440px] sm:w-[600px] sm:h-[600px]" viewBox="0 0 400 400">
           <g class="ring-cw" style="transform-origin: 200px 200px;">
             <circle cx="200" cy="200" r="185" fill="none" stroke="#F5C563" stroke-width="0.9" stroke-dasharray="6 6"/>
             <circle cx="200" cy="15" r="3" fill="#FDE68A"/>
@@ -669,8 +695,8 @@
         </button>
       </div>
 
-      <!-- DESIGN 1 (Skyline Theme): Release a 2027 Wish Lantern + Glowing Skyline -->
-      <div class="skyline-only mt-8 max-w-xl mx-auto">
+      <!-- DESIGN 1 (Skyline Theme): Release a 2027 Wish Lantern -->
+      <div class="skyline-only mt-7 max-w-xl mx-auto">
         <div class="t-panel rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <input
             id="lantern-wish-input"
@@ -687,37 +713,34 @@
             🏮 Release Lantern
           </button>
         </div>
+      </div>
 
-        <!-- Glowing City Skyline & Water Reflection -->
-        <div class="mt-6 w-full overflow-hidden rounded-2xl opacity-90 pointer-events-none select-none">
-          <svg class="w-full h-24 sm:h-28" viewBox="0 0 800 110" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="skyGlow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(245,158,11,0)"/>
-                <stop offset="100%" stop-color="rgba(245,158,11,0.22)"/>
-              </linearGradient>
-            </defs>
-            <rect width="800" height="82" fill="url(#skyGlow)"/>
-            <!-- Buildings silhouette -->
-            <path d="M0,82 L0,52 L28,52 L28,36 L54,36 L54,60 L78,60 L78,24 L112,24 L112,55 L140,55 L140,42 L175,42 L175,18 L205,18 L205,48 L240,48 L240,30 L276,30 L276,58 L315,58 L315,22 L352,22 L352,44 L388,44 L388,12 L422,12 L422,46 L460,46 L460,28 L496,28 L496,56 L535,56 L535,20 L570,20 L570,48 L608,48 L608,34 L645,34 L645,58 L685,58 L685,26 L722,26 L722,50 L762,50 L762,38 L800,38 L800,82 Z" fill="#090D1A"/>
-            <!-- Lit Golden Windows -->
-            <g fill="#FDE68A" opacity="0.85">
-              <rect x="88" y="34" width="4" height="4"/><rect x="98" y="42" width="4" height="4"/>
-              <rect x="184" y="28" width="4" height="5"/><rect x="193" y="38" width="4" height="5"/>
-              <rect x="250" y="38" width="4" height="4"/><rect x="325" y="32" width="4" height="5"/>
-              <rect x="398" y="22" width="5" height="5"/><rect x="408" y="34" width="5" height="5"/>
-              <rect x="470" y="38" width="4" height="4"/><rect x="546" y="30" width="4" height="5"/>
-              <rect x="695" y="36" width="4" height="5"/>
-            </g>
-            <!-- Shimmering Water Horizon -->
-            <rect y="82" width="800" height="28" fill="#050812"/>
-            <line x1="0" y1="82" x2="800" y2="82" stroke="rgba(245,197,99,0.45)" stroke-width="1"/>
-            <g stroke="rgba(253,230,138,0.35)" stroke-width="1.2">
-              <line x1="175" y1="90" x2="215" y2="90"/><line x1="380" y1="94" x2="430" y2="94"/>
-              <line x1="530" y1="89" x2="575" y2="89"/><line x1="255" y1="98" x2="290" y2="98"/>
-            </g>
-          </svg>
-        </div>
+      <!-- DESIGN 1 (Skyline Theme): Full-Width Glowing City Skyline & Water Horizon -->
+      <div class="skyline-only fixed bottom-0 inset-x-0 z-0 pointer-events-none select-none opacity-85">
+        <svg class="w-full h-24 sm:h-32" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="skyGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(245,158,11,0)"/>
+              <stop offset="100%" stop-color="rgba(245,158,11,0.24)"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="86" fill="url(#skyGlow)"/>
+          <path d="M0,86 L0,54 L36,54 L36,36 L72,36 L72,62 L106,62 L106,24 L152,24 L152,58 L192,58 L192,42 L240,42 L240,16 L282,16 L282,50 L330,50 L330,30 L380,30 L380,60 L432,60 L432,20 L482,20 L482,46 L532,46 L532,12 L580,12 L580,48 L632,48 L632,28 L682,28 L682,58 L735,58 L735,18 L785,18 L785,48 L838,48 L838,34 L888,34 L888,60 L942,60 L942,24 L992,24 L992,52 L1045,52 L1045,36 L1100,36 L1100,56 L1150,56 L1150,42 L1200,42 L1200,86 Z" fill="#060B18"/>
+          <g fill="#FDE68A" opacity="0.88">
+            <rect x="120" y="34" width="4" height="5"/><rect x="132" y="42" width="4" height="5"/>
+            <rect x="252" y="28" width="5" height="5"/><rect x="264" y="38" width="5" height="5"/>
+            <rect x="345" y="40" width="4" height="4"/><rect x="446" y="32" width="5" height="5"/>
+            <rect x="546" y="22" width="6" height="6"/><rect x="560" y="34" width="6" height="6"/>
+            <rect x="646" y="38" width="5" height="5"/><rect x="750" y="30" width="5" height="5"/>
+            <rect x="956" y="36" width="5" height="5"/><rect x="1060" y="46" width="4" height="4"/>
+          </g>
+          <rect y="86" width="1200" height="34" fill="#030711"/>
+          <line x1="0" y1="86" x2="1200" y2="86" stroke="rgba(245,197,99,0.5)" stroke-width="1.2"/>
+          <g stroke="rgba(253,230,138,0.38)" stroke-width="1.4">
+            <line x1="235" y1="95" x2="290" y2="95"/><line x1="525" y1="98" x2="595" y2="98"/>
+            <line x1="730" y1="93" x2="795" y2="93"/><line x1="935" y1="100" x2="995" y2="100"/>
+          </g>
+        </svg>
       </div>
 
       <!-- DESIGN 2 (Clockwork Theme): Gold Foil Scratch-Off 2027 Fortune -->
